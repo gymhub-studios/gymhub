@@ -17,9 +17,12 @@ Do not build backend code in phase 1, but write everything so phases 2–3 need 
 
 pnpm workspaces monorepo:
 
-- `apps/mobile` — Expo app (this phase)
+- `apps/mobile` — Expo app, including `MockApi` and its seed data (phase 1)
+- `apps/backend` — TypeScript API + Postgres (later, phase 2)
+- `apps/backoffice` — admin back office (later, phase 2)
 - `packages/contract` — the API contract: OpenAPI file + generated/hand-written TypeScript types shared by the app, the mock and the future backend
-- later: `apps/api`, `apps/backoffice`
+
+Do not create `apps/backend` or `apps/backoffice` until phase 2.
 
 ## Stack (decided)
 

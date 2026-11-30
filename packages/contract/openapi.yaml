@@ -1,0 +1,5081 @@
+# GENERATED — do not edit. Run `pnpm contract:openapi`.
+openapi: 3.1.0
+info:
+  title: GymHub API
+  version: 0.1.0
+  description: "Generated from packages/contract (zod). Do not edit by hand: run
+    `pnpm contract:openapi`."
+paths:
+  /config:
+    get:
+      operationId: getConfig
+      summary: All cfg.* values with hub/role/level overrides (section 4)
+      description: "Spec: NFR-09."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemoteConfig"
+  /auth/start:
+    post:
+      operationId: startAuth
+      summary: Start sign-up or login. Email sends a code; Apple/Google exchange an
+        identity token.
+      description: "Spec: ACC-01, ACC-02, AUTH-01. Error codes: validation_failed,
+        rate_limited."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                method:
+                  type: string
+                  enum:
+                    - email
+                    - apple
+                    - google
+                identifier:
+                  type: string
+                  minLength: 1
+              required:
+                - method
+                - identifier
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartAuthResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/phone/verification:
+    post:
+      operationId: startPhoneVerification
+      summary: Send an SMS code to verify the phone number (Twilio Verify, via backend)
+      description: "Spec: ACC-03, ACC-04, AUTH-04. Error codes: phone_taken,
+        validation_failed, rate_limited."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                  minLength: 1
+              required:
+                - phone
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpChallenge"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /auth/verify:
+    post:
+      operationId: verifyOtp
+      summary: Verify an email code (returns a session) or an SMS code (marks the
+        phone verified)
+      description: "Spec: ACC-02, ACC-03. Error codes: otp_invalid, otp_expired,
+        otp_attempts_exceeded."
+      security:
+        - bearer: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                channel:
+                  type: string
+                  enum:
+                    - email
+                    - sms
+                challengeId:
+                  type: string
+                  minLength: 1
+                code:
+                  type: string
+              required:
+                - channel
+                - challengeId
+                - code
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifyOtpResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      summary: Exchange a refresh token for a new session
+      description: "Spec: AUTH-01. Error codes: unauthorized."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+              required:
+                - refreshToken
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke the current session
+      description: "Spec: AUTH-05."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me:
+    get:
+      operationId: getMe
+      summary: Current user, including booking-readiness
+      description: "Spec: PROF-01, ACC-07, HOME-03."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    patch:
+      operationId: updateMe
+      summary: Update profile, settings, consents and billing details
+      description: "Spec: PROF-03, SET-01, SET-03, SET-04, PAY-06. Error codes:
+        identity_locked, email_taken, phone_taken, validation_failed."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                  minLength: 1
+                lastName:
+                  type: string
+                  minLength: 1
+                dateOfBirth:
+                  type: string
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                address:
+                  type: object
+                  properties:
+                    street:
+                      type: string
+                    number:
+                      type: string
+                    postcode:
+                      type: string
+                    city:
+                      type: string
+                    country:
+                      type: string
+                      minLength: 2
+                      maxLength: 2
+                  required:
+                    - street
+                    - number
+                    - postcode
+                    - city
+                    - country
+                email:
+                  type: string
+                  format: email
+                  pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                phone:
+                  type: string
+                language:
+                  type: string
+                  enum:
+                    - de
+                    - en
+                notificationPrefs:
+                  type: object
+                  properties:
+                    reminders:
+                      type: boolean
+                    extensionOffers:
+                      type: boolean
+                    marketing:
+                      type: boolean
+                consents:
+                  type: object
+                  properties:
+                    marketing:
+                      type: boolean
+                    analytics:
+                      type: boolean
+                billing:
+                  type: object
+                  properties:
+                    companyName:
+                      type: string
+                    address:
+                      type: object
+                      properties:
+                        street:
+                          type: string
+                        number:
+                          type: string
+                        postcode:
+                          type: string
+                        city:
+                          type: string
+                        country:
+                          type: string
+                          minLength: 2
+                          maxLength: 2
+                      required:
+                        - street
+                        - number
+                        - postcode
+                        - city
+                        - country
+                    uid:
+                      type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteAccount
+      summary: Delete the account; upcoming bookings are cancelled under normal refund
+        rules
+      description: "Spec: DEL-01, DEL-02, DEL-03."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/photo:
+    put:
+      operationId: uploadPhoto
+      summary: Upload the profile photo
+      description: "Spec: PROF-02. Error codes: validation_failed."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contentType:
+                  type: string
+                  enum:
+                    - image/jpeg
+                    - image/png
+                dataBase64:
+                  type: string
+              required:
+                - contentType
+                - dataBase64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /legal-docs:
+    get:
+      operationId: getLegalDocs
+      summary: Current legal documents with versions
+      description: "Spec: LEGAL-01."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetLegalDocsResponse"
+  /me/accepted-documents:
+    post:
+      operationId: acceptDocuments
+      summary: Record acceptance of document versions
+      description: "Spec: ACC-05, LEGAL-02. Error codes: validation_failed."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                documents:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        enum:
+                          - terms
+                          - privacy
+                          - house_rules
+                          - waiver
+                          - impressum
+                          - cookies
+                      version:
+                        type: string
+                    required:
+                      - id
+                      - version
+              required:
+                - documents
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/id-verification:
+    post:
+      operationId: startIdVerification
+      summary: Create a vendor session for IdVerificationProvider
+      description: "Spec: IDV-01, IDV-06. Error codes: idv_attempts_exceeded,
+        idv_not_allowed."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartIdVerificationResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    get:
+      operationId: getIdVerificationStatus
+      summary: Current ID verification status
+      description: "Spec: IDV-02, IDV-06, IDV-07."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IdVerification"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /hubs:
+    get:
+      operationId: listHubs
+      summary: All hubs (open and coming soon)
+      description: "Spec: HUB-01, HUB-02."
+      security:
+        - bearer: []
+        - {}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListHubsResponse"
+  /hubs/{hubId}:
+    get:
+      operationId: getHub
+      summary: Hub page with its studios
+      description: "Spec: HUB-03. Error codes: not_found."
+      security:
+        - bearer: []
+        - {}
+      parameters:
+        - name: hubId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubDetail"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /studios/{studioId}:
+    get:
+      operationId: getStudio
+      summary: Studio page with the full equipment list
+      description: "Spec: STU-01, STU-02, STU-04. Error codes: not_found."
+      security:
+        - bearer: []
+        - {}
+      parameters:
+        - name: studioId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Studio"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /hubs/{hubId}/opening-notification:
+    put:
+      operationId: setHubOpeningNotification
+      summary: '"Notify me when it opens" for a coming_soon hub'
+      description: "Spec: HUB-02. Error codes: not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: hubId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+              required:
+                - enabled
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hub"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /hubs/{hubId}/availability:
+    get:
+      operationId: getAvailability
+      summary: Slot grid for one day with prices for the party size
+      description: "Spec: AVL-01, AVL-02, AVL-03, AVL-04. Error codes: not_found,
+        outside_booking_window."
+      security:
+        - bearer: []
+        - {}
+      parameters:
+        - name: hubId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+            pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+        - name: partySize
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 3
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /holds:
+    post:
+      operationId: holdBooking
+      summary: Hold consecutive slots and lock the price for
+        cfg.booking.payment_hold_min
+      description: "Spec: AVL-05, BOOK-02, BOOK-03. Error codes: slot_taken,
+        overlapping_booking, max_active_bookings, outside_booking_window,
+        invalid_party."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                studioId:
+                  type: string
+                  minLength: 1
+                start:
+                  type: string
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+                slotCount:
+                  type: integer
+                  minimum: 1
+                  maximum: 9007199254740991
+                party:
+                  oneOf:
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          const: solo
+                      required:
+                        - kind
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          const: partner
+                      required:
+                        - kind
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          const: coached
+                        clients:
+                          type: integer
+                          minimum: 1
+                          maximum: 2
+                      required:
+                        - kind
+                        - clients
+              required:
+                - studioId
+                - start
+                - slotCount
+                - party
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hold"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /holds/{holdId}/confirm:
+    post:
+      operationId: confirmBooking
+      summary: Pay for a hold and create the booking
+      description: "Spec: BOOK-01, PAY-01, PAY-07. Error codes: hold_expired,
+        not_booking_ready, payment_declined, slot_taken."
+      security:
+        - bearer: []
+      parameters:
+        - name: holdId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                paymentMethodId:
+                  type: string
+                  minLength: 1
+              required:
+                - paymentMethodId
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfirmBookingResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "402":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "410":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/refund-quote:
+    get:
+      operationId: getRefundQuote
+      summary: Refund amount and destination if cancelled now
+      description: "Spec: CANC-01. Error codes: not_found, cancellation_not_allowed."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundQuote"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/cancel:
+    post:
+      operationId: cancelBooking
+      summary: Cancel a booking as a whole; participants are notified
+      description: "Spec: CANC-01, CANC-02, CANC-04, ACCESS-05. Error codes:
+        not_found, cancellation_not_allowed."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancelBookingResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings:
+    get:
+      operationId: listBookings
+      summary: Upcoming or past bookings (owned or participating)
+      description: "Spec: BOOK-04, HOME-01."
+      security:
+        - bearer: []
+      parameters:
+        - name: scope
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - upcoming
+              - past
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListBookingsResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}:
+    get:
+      operationId: getBooking
+      summary: Booking detail
+      description: "Spec: BOOK-04. Error codes: not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/participants:
+    post:
+      operationId: inviteParticipant
+      summary: Invite a partner or client, or add a coach client by first name
+      description: "Spec: MULTI-01, MULTI-02, MULTI-05, MULTI-06. Error codes:
+        party_full, partner_not_verified, not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contact:
+                  oneOf:
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          const: email
+                        email:
+                          type: string
+                          format: email
+                          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+                      required:
+                        - kind
+                        - email
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          const: phone
+                        phone:
+                          type: string
+                      required:
+                        - kind
+                        - phone
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          const: link
+                      required:
+                        - kind
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          const: name_only
+                        firstName:
+                          type: string
+                          minLength: 1
+                      required:
+                        - kind
+                        - firstName
+              required:
+                - contact
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteParticipantResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/participants/{participantId}:
+    delete:
+      operationId: removeParticipant
+      summary: Owner removes a participant
+      description: "Spec: MULTI-04. Error codes: not_found, forbidden."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - name: participantId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/leave:
+    post:
+      operationId: leaveBooking
+      summary: A non-owner participant leaves (no refund effect)
+      description: "Spec: TBD-23. Error codes: not_found, forbidden."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /invites/{inviteId}:
+    get:
+      operationId: getInvite
+      summary: Invite details for the deep-link landing screen
+      description: "Spec: MULTI-01, NOTIF-03. Error codes: not_found, invite_expired."
+      security:
+        - bearer: []
+        - {}
+      parameters:
+        - name: inviteId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "410":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /invites/{inviteId}/response:
+    post:
+      operationId: respondToInvite
+      summary: Accept or decline an invite
+      description: "Spec: MULTI-01, MULTI-04. Error codes: not_found, invite_expired,
+        partner_not_verified, overlapping_booking."
+      security:
+        - bearer: []
+      parameters:
+        - name: inviteId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accept:
+                  type: boolean
+              required:
+                - accept
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "410":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/extension-offer:
+    get:
+      operationId: getExtensionOffer
+      summary: Whether the next slot can be added, and its price
+      description: "Spec: EXT-01, EXT-03, EXT-04. Error codes: not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtensionOffer"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/extension:
+    post:
+      operationId: extendBooking
+      summary: Pay and extend; all credentials are extended
+      description: "Spec: EXT-02, EXT-03, EXT-05, ACCESS-05. Error codes:
+        extension_unavailable, payment_declined, not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                paymentMethodId:
+                  type: string
+                  minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "402":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/access-credential:
+    get:
+      operationId: getAccessCredential
+      summary: The current user's credential for a booking (cached on device)
+      description: "Spec: ACCESS-01, ACCESS-03, ACCESS-06. Error codes: not_found,
+        access_not_available."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessCredential"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/unlock:
+    post:
+      operationId: remoteUnlock
+      summary: Optional "Open" button, if the lock supports it
+      description: "Spec: ACCESS-06. Error codes: access_not_available, not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                door:
+                  type: string
+                  enum:
+                    - hub
+                    - studio
+              required:
+                - door
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemoteUnlockResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/payment-methods:
+    get:
+      operationId: listPaymentMethods
+      summary: Saved payment methods
+      description: "Spec: PAY-02."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListPaymentMethodsResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/payment-methods/setup-intent:
+    post:
+      operationId: createSetupIntent
+      summary: Start adding a payment method through PaymentProvider
+      description: "Spec: PAY-02."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateSetupIntentResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/payment-methods/{paymentMethodId}:
+    delete:
+      operationId: removePaymentMethod
+      summary: Remove a saved payment method
+      description: "Spec: PAY-02, PAY-03, PAY-04. Error codes:
+        last_payment_method_required, not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: paymentMethodId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RemovePaymentMethodResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/payment-methods/{paymentMethodId}/default:
+    put:
+      operationId: setDefaultPaymentMethod
+      summary: Set the default payment method
+      description: "Spec: PAY-02. Error codes: not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: paymentMethodId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SetDefaultPaymentMethodResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/payments:
+    get:
+      operationId: listPayments
+      summary: Payment and refund history with receipts
+      description: "Spec: PAY-05."
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListPaymentsResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /issues:
+    post:
+      operationId: reportIssue
+      summary: Check-in issue or "Report a problem"
+      description: "Spec: SESS-01, SESS-05. Error codes: validation_failed."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                context:
+                  type: string
+                  enum:
+                    - check_in
+                    - report
+                bookingId:
+                  type: string
+                  minLength: 1
+                studioId:
+                  type: string
+                  minLength: 1
+                category:
+                  type: string
+                  enum:
+                    - equipment
+                    - cleanliness
+                    - door_lock
+                    - other
+                text:
+                  type: string
+                photos:
+                  maxItems: 5
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      contentType:
+                        type: string
+                        enum:
+                          - image/jpeg
+                          - image/png
+                      dataBase64:
+                        type: string
+                    required:
+                      - contentType
+                      - dataBase64
+              required:
+                - context
+                - category
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportIssueResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /feedback:
+    post:
+      operationId: submitFeedback
+      summary: Product feedback
+      description: "Spec: HELP-05. Error codes: validation_failed."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                categories:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - equipment
+                      - time_slots_pricing
+                      - new_location
+                      - app
+                      - other
+                text:
+                  type: string
+                  minLength: 1
+                screenshot:
+                  type: object
+                  properties:
+                    contentType:
+                      type: string
+                      enum:
+                        - image/jpeg
+                        - image/png
+                    dataBase64:
+                      type: string
+                  required:
+                    - contentType
+                    - dataBase64
+              required:
+                - categories
+                - text
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportIssueResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /bookings/{bookingId}/rating:
+    post:
+      operationId: rateSession
+      summary: Rate a session; the backend says whether to show the store review prompt
+      description: "Spec: SESS-04, HELP-06. Error codes: not_found."
+      security:
+        - bearer: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                stars:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                text:
+                  type: string
+              required:
+                - stars
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RateSessionResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /lost-items:
+    post:
+      operationId: reportLostItem
+      summary: '"Forgot something?" form'
+      description: "Spec: SESS-04. Error codes: validation_failed."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                item:
+                  type: string
+                  minLength: 1
+                description:
+                  type: string
+                studioId:
+                  type: string
+                  minLength: 1
+                date:
+                  type: string
+                  format: date
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+                bookingId:
+                  type: string
+                  minLength: 1
+              required:
+                - item
+                - studioId
+                - date
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportIssueResponse"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /emergency-events:
+    post:
+      operationId: logEmergency
+      summary: Log an emergency sheet action with context
+      description: "Spec: EMRG-03."
+      security:
+        - bearer: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum:
+                    - opened
+                    - call_144
+                    - call_112
+                    - call_117
+                    - call_safety_line
+                bookingId:
+                  type: string
+                  minLength: 1
+                hubId:
+                  type: string
+                  minLength: 1
+                studioId:
+                  type: string
+                  minLength: 1
+                at:
+                  type: string
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+              required:
+                - action
+                - at
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportIssueResponse"
+  /faq:
+    get:
+      operationId: getFaq
+      summary: FAQ content in one language
+      description: "Spec: HELP-02."
+      parameters:
+        - name: lang
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - de
+              - en
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Faq"
+  /me/coach-application:
+    post:
+      operationId: applyForCoach
+      summary: Apply for the coach role (manual review; mock auto-approves)
+      description: "Spec: ROLE-02, ROLE-03. Error codes: validation_failed."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                businessName:
+                  type: string
+                  minLength: 1
+                uid:
+                  type: string
+                websiteOrInstagram:
+                  type: string
+                qualification:
+                  type: string
+                  minLength: 1
+              required:
+                - businessName
+                - qualification
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /me/push-tokens:
+    post:
+      operationId: registerPushToken
+      summary: Register an Expo/APNs/FCM push token for this device
+      description: "Spec: NOTIF-01."
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                platform:
+                  type: string
+                  enum:
+                    - ios
+                    - android
+              required:
+                - token
+                - platform
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutResponse"
+        "401":
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    ApiError:
+      $id: "#/components/schemas/ApiError"
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+            - network
+            - server_error
+            - rate_limited
+            - maintenance
+            - upgrade_required
+            - unauthorized
+            - forbidden
+            - not_found
+            - validation_failed
+            - otp_invalid
+            - otp_expired
+            - otp_attempts_exceeded
+            - email_taken
+            - phone_taken
+            - identity_locked
+            - idv_attempts_exceeded
+            - idv_not_allowed
+            - not_booking_ready
+            - slot_taken
+            - hold_expired
+            - overlapping_booking
+            - max_active_bookings
+            - outside_booking_window
+            - invalid_party
+            - cancellation_not_allowed
+            - extension_unavailable
+            - invite_expired
+            - party_full
+            - partner_not_verified
+            - payment_declined
+            - last_payment_method_required
+            - access_not_available
+        message:
+          type: string
+        details:
+          type: object
+          propertyNames:
+            type: string
+          additionalProperties: {}
+      required:
+        - code
+      additionalProperties: false
+    LocalizedText:
+      $id: "#/components/schemas/LocalizedText"
+      type: object
+      properties:
+        de:
+          type: string
+        en:
+          type: string
+        fr:
+          type: string
+        it:
+          type: string
+      required:
+        - de
+        - en
+      additionalProperties: false
+    Address:
+      $id: "#/components/schemas/Address"
+      type: object
+      properties:
+        street:
+          type: string
+        number:
+          type: string
+        postcode:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+      required:
+        - street
+        - number
+        - postcode
+        - city
+        - country
+      additionalProperties: false
+    RemoteConfig:
+      $id: "#/components/schemas/RemoteConfig"
+      type: object
+      properties:
+        version:
+          type: string
+        values:
+          type: object
+          properties:
+            booking:
+              type: object
+              properties:
+                slot_duration_min:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                slot_alignment:
+                  type: string
+                  const: hour
+                max_advance_days:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                min_lead_time_min:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                late_booking_cutoff_min:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                max_consecutive_slots:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                max_active_bookings:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                payment_hold_min:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+              required:
+                - slot_duration_min
+                - slot_alignment
+                - max_advance_days
+                - min_lead_time_min
+                - late_booking_cutoff_min
+                - max_consecutive_slots
+                - max_active_bookings
+                - payment_hold_min
+              additionalProperties: false
+            session:
+              type: object
+              properties:
+                max_people_without_coach:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                max_people_with_coach:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                max_coaches_per_session:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                coach_clients_require_account:
+                  type: boolean
+                partner_requires_verified_account:
+                  type: boolean
+              required:
+                - max_people_without_coach
+                - max_people_with_coach
+                - max_coaches_per_session
+                - coach_clients_require_account
+                - partner_requires_verified_account
+              additionalProperties: false
+            access:
+              type: object
+              properties:
+                hub_entry_before_min:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                studio_entry_before_min:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+                exit_grace_after_min:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - hub_entry_before_min
+                - studio_entry_before_min
+                - exit_grace_after_min
+              additionalProperties: false
+            cancel:
+              type: object
+              properties:
+                full_refund_before_h:
+                  type: number
+                  minimum: 0
+                partial_refund_before_h:
+                  type: number
+                  minimum: 0
+                partial_refund_pct:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                refund_as:
+                  type: string
+                  enum:
+                    - original_method
+                    - credit
+              required:
+                - full_refund_before_h
+                - partial_refund_before_h
+                - partial_refund_pct
+                - refund_as
+              additionalProperties: false
+            extend:
+              type: object
+              properties:
+                offer_before_end_min:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                max_extra_slots:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+              required:
+                - offer_before_end_min
+                - max_extra_slots
+              additionalProperties: false
+            notify:
+              type: object
+              properties:
+                reminder_before_min:
+                  type: array
+                  items:
+                    type: integer
+                    exclusiveMinimum: 0
+                    maximum: 9007199254740991
+                end_warning_before_min:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+              required:
+                - reminder_before_min
+                - end_warning_before_min
+              additionalProperties: false
+            hub:
+              type: object
+              properties:
+                opening_hours:
+                  type: object
+                  propertyNames:
+                    type: string
+                    enum:
+                      - mon
+                      - tue
+                      - wed
+                      - thu
+                      - fri
+                      - sat
+                      - sun
+                  additionalProperties:
+                    type: object
+                    properties:
+                      open:
+                        type: string
+                        pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+                      close:
+                        type: string
+                        pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+                    required:
+                      - open
+                      - close
+                    additionalProperties: false
+              required:
+                - opening_hours
+              additionalProperties: false
+            id:
+              type: object
+              properties:
+                min_age_years:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                max_attempts:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                review_eta_min:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+              required:
+                - min_age_years
+                - max_attempts
+                - review_eta_min
+              additionalProperties: false
+            auth:
+              type: object
+              properties:
+                otp_length:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                otp_ttl_min:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                otp_max_attempts:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                biometric_relock_after_min:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - otp_length
+                - otp_ttl_min
+                - otp_max_attempts
+                - biometric_relock_after_min
+              additionalProperties: false
+            pricing:
+              type: object
+              properties:
+                currency:
+                  type: string
+                  const: CHF
+                vat_rate_pct:
+                  type: number
+              required:
+                - currency
+                - vat_rate_pct
+              additionalProperties: false
+            levels:
+              type: object
+              properties:
+                window_days:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+                thresholds_hours:
+                  type: object
+                  properties:
+                    silver:
+                      type: number
+                    gold:
+                      type: number
+                  required:
+                    - silver
+                    - gold
+                  additionalProperties: false
+                discount_pct:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+              required:
+                - window_days
+                - thresholds_hours
+                - discount_pct
+              additionalProperties: false
+            account:
+              type: object
+              properties:
+                deletion_grace_days:
+                  type: integer
+                  minimum: 0
+                  maximum: 9007199254740991
+              required:
+                - deletion_grace_days
+              additionalProperties: false
+            i18n:
+              type: object
+              properties:
+                languages:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - de
+                      - en
+                default_language:
+                  type: string
+                  enum:
+                    - de
+                    - en
+              required:
+                - languages
+                - default_language
+              additionalProperties: false
+            support:
+              type: object
+              properties:
+                email:
+                  type: string
+                emergency_phone:
+                  type: string
+                public_emergency_numbers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      number:
+                        type: string
+                      label:
+                        $ref: "#/components/schemas/LocalizedText"
+                    required:
+                      - number
+                      - label
+                    additionalProperties: false
+                response_time_h:
+                  type: integer
+                  exclusiveMinimum: 0
+                  maximum: 9007199254740991
+              required:
+                - email
+                - emergency_phone
+                - public_emergency_numbers
+                - response_time_h
+              additionalProperties: false
+            app:
+              type: object
+              properties:
+                min_supported_version:
+                  type: string
+                maintenance:
+                  type: object
+                  properties:
+                    enabled:
+                      type: boolean
+                    message:
+                      $ref: "#/components/schemas/LocalizedText"
+                  required:
+                    - enabled
+                  additionalProperties: false
+              required:
+                - min_supported_version
+                - maintenance
+              additionalProperties: false
+          required:
+            - booking
+            - session
+            - access
+            - cancel
+            - extend
+            - notify
+            - hub
+            - id
+            - auth
+            - pricing
+            - levels
+            - account
+            - i18n
+            - support
+            - app
+          additionalProperties: false
+        overrides:
+          type: object
+          properties:
+            hubs:
+              type: object
+              propertyNames:
+                type: string
+              additionalProperties:
+                type: object
+                properties:
+                  booking:
+                    type: object
+                    properties:
+                      slot_duration_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      slot_alignment:
+                        type: string
+                        const: hour
+                      max_advance_days:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      min_lead_time_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      late_booking_cutoff_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      max_consecutive_slots:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_active_bookings:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      payment_hold_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  session:
+                    type: object
+                    properties:
+                      max_people_without_coach:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_people_with_coach:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_coaches_per_session:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      coach_clients_require_account:
+                        type: boolean
+                      partner_requires_verified_account:
+                        type: boolean
+                    additionalProperties: false
+                  access:
+                    type: object
+                    properties:
+                      hub_entry_before_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      studio_entry_before_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      exit_grace_after_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  cancel:
+                    type: object
+                    properties:
+                      full_refund_before_h:
+                        type: number
+                        minimum: 0
+                      partial_refund_before_h:
+                        type: number
+                        minimum: 0
+                      partial_refund_pct:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      refund_as:
+                        type: string
+                        enum:
+                          - original_method
+                          - credit
+                    additionalProperties: false
+                  extend:
+                    type: object
+                    properties:
+                      offer_before_end_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_extra_slots:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  notify:
+                    type: object
+                    properties:
+                      reminder_before_min:
+                        type: array
+                        items:
+                          type: integer
+                          exclusiveMinimum: 0
+                          maximum: 9007199254740991
+                      end_warning_before_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  hub:
+                    type: object
+                    properties:
+                      opening_hours:
+                        type: object
+                        propertyNames:
+                          type: string
+                          enum:
+                            - mon
+                            - tue
+                            - wed
+                            - thu
+                            - fri
+                            - sat
+                            - sun
+                        additionalProperties:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+                          required:
+                            - open
+                            - close
+                          additionalProperties: false
+                    additionalProperties: false
+                  id:
+                    type: object
+                    properties:
+                      min_age_years:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_attempts:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      review_eta_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  auth:
+                    type: object
+                    properties:
+                      otp_length:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      otp_ttl_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      otp_max_attempts:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      biometric_relock_after_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  pricing:
+                    type: object
+                    properties:
+                      currency:
+                        type: string
+                        const: CHF
+                      vat_rate_pct:
+                        type: number
+                    additionalProperties: false
+                  levels:
+                    type: object
+                    properties:
+                      window_days:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      thresholds_hours:
+                        type: object
+                        properties:
+                          silver:
+                            type: number
+                          gold:
+                            type: number
+                        required:
+                          - silver
+                          - gold
+                        additionalProperties: false
+                      discount_pct:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                    additionalProperties: false
+                  account:
+                    type: object
+                    properties:
+                      deletion_grace_days:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  i18n:
+                    type: object
+                    properties:
+                      languages:
+                        type: array
+                        items:
+                          type: string
+                          enum:
+                            - de
+                            - en
+                      default_language:
+                        type: string
+                        enum:
+                          - de
+                          - en
+                    additionalProperties: false
+                  support:
+                    type: object
+                    properties:
+                      email:
+                        type: string
+                      emergency_phone:
+                        type: string
+                      public_emergency_numbers:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            number:
+                              type: string
+                            label:
+                              $ref: "#/components/schemas/LocalizedText"
+                          required:
+                            - number
+                            - label
+                          additionalProperties: false
+                      response_time_h:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  app:
+                    type: object
+                    properties:
+                      min_supported_version:
+                        type: string
+                      maintenance:
+                        type: object
+                        properties:
+                          enabled:
+                            type: boolean
+                          message:
+                            $ref: "#/components/schemas/LocalizedText"
+                        required:
+                          - enabled
+                        additionalProperties: false
+                    additionalProperties: false
+                additionalProperties: false
+            roles:
+              type: object
+              propertyNames:
+                type: string
+                enum:
+                  - individual
+                  - coach
+              additionalProperties:
+                type: object
+                properties:
+                  booking:
+                    type: object
+                    properties:
+                      slot_duration_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      slot_alignment:
+                        type: string
+                        const: hour
+                      max_advance_days:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      min_lead_time_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      late_booking_cutoff_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      max_consecutive_slots:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_active_bookings:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      payment_hold_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  session:
+                    type: object
+                    properties:
+                      max_people_without_coach:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_people_with_coach:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_coaches_per_session:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      coach_clients_require_account:
+                        type: boolean
+                      partner_requires_verified_account:
+                        type: boolean
+                    additionalProperties: false
+                  access:
+                    type: object
+                    properties:
+                      hub_entry_before_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      studio_entry_before_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      exit_grace_after_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  cancel:
+                    type: object
+                    properties:
+                      full_refund_before_h:
+                        type: number
+                        minimum: 0
+                      partial_refund_before_h:
+                        type: number
+                        minimum: 0
+                      partial_refund_pct:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      refund_as:
+                        type: string
+                        enum:
+                          - original_method
+                          - credit
+                    additionalProperties: false
+                  extend:
+                    type: object
+                    properties:
+                      offer_before_end_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_extra_slots:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  notify:
+                    type: object
+                    properties:
+                      reminder_before_min:
+                        type: array
+                        items:
+                          type: integer
+                          exclusiveMinimum: 0
+                          maximum: 9007199254740991
+                      end_warning_before_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  hub:
+                    type: object
+                    properties:
+                      opening_hours:
+                        type: object
+                        propertyNames:
+                          type: string
+                          enum:
+                            - mon
+                            - tue
+                            - wed
+                            - thu
+                            - fri
+                            - sat
+                            - sun
+                        additionalProperties:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+                          required:
+                            - open
+                            - close
+                          additionalProperties: false
+                    additionalProperties: false
+                  id:
+                    type: object
+                    properties:
+                      min_age_years:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_attempts:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      review_eta_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  auth:
+                    type: object
+                    properties:
+                      otp_length:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      otp_ttl_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      otp_max_attempts:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      biometric_relock_after_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  pricing:
+                    type: object
+                    properties:
+                      currency:
+                        type: string
+                        const: CHF
+                      vat_rate_pct:
+                        type: number
+                    additionalProperties: false
+                  levels:
+                    type: object
+                    properties:
+                      window_days:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      thresholds_hours:
+                        type: object
+                        properties:
+                          silver:
+                            type: number
+                          gold:
+                            type: number
+                        required:
+                          - silver
+                          - gold
+                        additionalProperties: false
+                      discount_pct:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                    additionalProperties: false
+                  account:
+                    type: object
+                    properties:
+                      deletion_grace_days:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  i18n:
+                    type: object
+                    properties:
+                      languages:
+                        type: array
+                        items:
+                          type: string
+                          enum:
+                            - de
+                            - en
+                      default_language:
+                        type: string
+                        enum:
+                          - de
+                          - en
+                    additionalProperties: false
+                  support:
+                    type: object
+                    properties:
+                      email:
+                        type: string
+                      emergency_phone:
+                        type: string
+                      public_emergency_numbers:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            number:
+                              type: string
+                            label:
+                              $ref: "#/components/schemas/LocalizedText"
+                          required:
+                            - number
+                            - label
+                          additionalProperties: false
+                      response_time_h:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  app:
+                    type: object
+                    properties:
+                      min_supported_version:
+                        type: string
+                      maintenance:
+                        type: object
+                        properties:
+                          enabled:
+                            type: boolean
+                          message:
+                            $ref: "#/components/schemas/LocalizedText"
+                        required:
+                          - enabled
+                        additionalProperties: false
+                    additionalProperties: false
+                additionalProperties: false
+            levels:
+              type: object
+              propertyNames:
+                type: string
+                enum:
+                  - bronze
+                  - silver
+                  - gold
+              additionalProperties:
+                type: object
+                properties:
+                  booking:
+                    type: object
+                    properties:
+                      slot_duration_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      slot_alignment:
+                        type: string
+                        const: hour
+                      max_advance_days:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      min_lead_time_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      late_booking_cutoff_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      max_consecutive_slots:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_active_bookings:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      payment_hold_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  session:
+                    type: object
+                    properties:
+                      max_people_without_coach:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_people_with_coach:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_coaches_per_session:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      coach_clients_require_account:
+                        type: boolean
+                      partner_requires_verified_account:
+                        type: boolean
+                    additionalProperties: false
+                  access:
+                    type: object
+                    properties:
+                      hub_entry_before_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      studio_entry_before_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                      exit_grace_after_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  cancel:
+                    type: object
+                    properties:
+                      full_refund_before_h:
+                        type: number
+                        minimum: 0
+                      partial_refund_before_h:
+                        type: number
+                        minimum: 0
+                      partial_refund_pct:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      refund_as:
+                        type: string
+                        enum:
+                          - original_method
+                          - credit
+                    additionalProperties: false
+                  extend:
+                    type: object
+                    properties:
+                      offer_before_end_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_extra_slots:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  notify:
+                    type: object
+                    properties:
+                      reminder_before_min:
+                        type: array
+                        items:
+                          type: integer
+                          exclusiveMinimum: 0
+                          maximum: 9007199254740991
+                      end_warning_before_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  hub:
+                    type: object
+                    properties:
+                      opening_hours:
+                        type: object
+                        propertyNames:
+                          type: string
+                          enum:
+                            - mon
+                            - tue
+                            - wed
+                            - thu
+                            - fri
+                            - sat
+                            - sun
+                        additionalProperties:
+                          type: object
+                          properties:
+                            open:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+                            close:
+                              type: string
+                              pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+                          required:
+                            - open
+                            - close
+                          additionalProperties: false
+                    additionalProperties: false
+                  id:
+                    type: object
+                    properties:
+                      min_age_years:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      max_attempts:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      review_eta_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  auth:
+                    type: object
+                    properties:
+                      otp_length:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      otp_ttl_min:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      otp_max_attempts:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      biometric_relock_after_min:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  pricing:
+                    type: object
+                    properties:
+                      currency:
+                        type: string
+                        const: CHF
+                      vat_rate_pct:
+                        type: number
+                    additionalProperties: false
+                  levels:
+                    type: object
+                    properties:
+                      window_days:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                      thresholds_hours:
+                        type: object
+                        properties:
+                          silver:
+                            type: number
+                          gold:
+                            type: number
+                        required:
+                          - silver
+                          - gold
+                        additionalProperties: false
+                      discount_pct:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                    additionalProperties: false
+                  account:
+                    type: object
+                    properties:
+                      deletion_grace_days:
+                        type: integer
+                        minimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  i18n:
+                    type: object
+                    properties:
+                      languages:
+                        type: array
+                        items:
+                          type: string
+                          enum:
+                            - de
+                            - en
+                      default_language:
+                        type: string
+                        enum:
+                          - de
+                          - en
+                    additionalProperties: false
+                  support:
+                    type: object
+                    properties:
+                      email:
+                        type: string
+                      emergency_phone:
+                        type: string
+                      public_emergency_numbers:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            number:
+                              type: string
+                            label:
+                              $ref: "#/components/schemas/LocalizedText"
+                          required:
+                            - number
+                            - label
+                          additionalProperties: false
+                      response_time_h:
+                        type: integer
+                        exclusiveMinimum: 0
+                        maximum: 9007199254740991
+                    additionalProperties: false
+                  app:
+                    type: object
+                    properties:
+                      min_supported_version:
+                        type: string
+                      maintenance:
+                        type: object
+                        properties:
+                          enabled:
+                            type: boolean
+                          message:
+                            $ref: "#/components/schemas/LocalizedText"
+                        required:
+                          - enabled
+                        additionalProperties: false
+                    additionalProperties: false
+                additionalProperties: false
+          required:
+            - hubs
+            - roles
+            - levels
+          additionalProperties: false
+      required:
+        - version
+        - values
+        - overrides
+      additionalProperties: false
+    Hub:
+      $id: "#/components/schemas/Hub"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        slug:
+          type: string
+        name:
+          type: string
+        address:
+          $ref: "#/components/schemas/Address"
+        geo:
+          type: object
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+          required:
+            - lat
+            - lng
+          additionalProperties: false
+        timezone:
+          type: string
+        openingHours:
+          type: object
+          propertyNames:
+            type: string
+            enum:
+              - mon
+              - tue
+              - wed
+              - thu
+              - fri
+              - sat
+              - sun
+          additionalProperties:
+            type: object
+            properties:
+              open:
+                type: string
+                pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+              close:
+                type: string
+                pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+            required:
+              - open
+              - close
+            additionalProperties: false
+        photos:
+          type: array
+          items:
+            type: object
+            properties:
+              url:
+                type: string
+              alt:
+                $ref: "#/components/schemas/LocalizedText"
+            required:
+              - url
+            additionalProperties: false
+        description:
+          $ref: "#/components/schemas/LocalizedText"
+        sharedAmenities:
+          type: array
+          items:
+            type: string
+            enum:
+              - shower
+              - toilet
+              - waiting_room
+              - lockers
+              - towels
+              - water
+              - lounge
+        accessInstructions:
+          $ref: "#/components/schemas/LocalizedText"
+        transportNotes:
+          $ref: "#/components/schemas/LocalizedText"
+        status:
+          type: string
+          enum:
+            - open
+            - coming_soon
+            - closed
+        priceFrom:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        notifyOnOpen:
+          type: boolean
+      required:
+        - id
+        - slug
+        - name
+        - address
+        - geo
+        - timezone
+        - openingHours
+        - photos
+        - description
+        - sharedAmenities
+        - accessInstructions
+        - status
+      additionalProperties: false
+    HubDetail:
+      $id: "#/components/schemas/HubDetail"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        slug:
+          type: string
+        name:
+          type: string
+        address:
+          $ref: "#/components/schemas/Address"
+        geo:
+          type: object
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+          required:
+            - lat
+            - lng
+          additionalProperties: false
+        timezone:
+          type: string
+        openingHours:
+          type: object
+          propertyNames:
+            type: string
+            enum:
+              - mon
+              - tue
+              - wed
+              - thu
+              - fri
+              - sat
+              - sun
+          additionalProperties:
+            type: object
+            properties:
+              open:
+                type: string
+                pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+              close:
+                type: string
+                pattern: ^([01]\d|2[0-3]):[0-5]\d$|^24:00$
+            required:
+              - open
+              - close
+            additionalProperties: false
+        photos:
+          type: array
+          items:
+            type: object
+            properties:
+              url:
+                type: string
+              alt:
+                $ref: "#/components/schemas/LocalizedText"
+            required:
+              - url
+            additionalProperties: false
+        description:
+          $ref: "#/components/schemas/LocalizedText"
+        sharedAmenities:
+          type: array
+          items:
+            type: string
+            enum:
+              - shower
+              - toilet
+              - waiting_room
+              - lockers
+              - towels
+              - water
+              - lounge
+        accessInstructions:
+          $ref: "#/components/schemas/LocalizedText"
+        transportNotes:
+          $ref: "#/components/schemas/LocalizedText"
+        status:
+          type: string
+          enum:
+            - open
+            - coming_soon
+            - closed
+        priceFrom:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        notifyOnOpen:
+          type: boolean
+        studios:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioSummary"
+      required:
+        - id
+        - slug
+        - name
+        - address
+        - geo
+        - timezone
+        - openingHours
+        - photos
+        - description
+        - sharedAmenities
+        - accessInstructions
+        - status
+        - studios
+      additionalProperties: false
+    Studio:
+      $id: "#/components/schemas/Studio"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        hubId:
+          type: string
+          minLength: 1
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - light
+            - dark
+        sizeM2:
+          type: number
+          exclusiveMinimum: 0
+        maxOccupancy:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        photo:
+          type: object
+          properties:
+            url:
+              type: string
+            alt:
+              $ref: "#/components/schemas/LocalizedText"
+          required:
+            - url
+          additionalProperties: false
+        status:
+          type: string
+          enum:
+            - active
+            - maintenance
+        priceFrom:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        tags:
+          type: array
+          items:
+            type: string
+        photos:
+          type: array
+          items:
+            type: object
+            properties:
+              url:
+                type: string
+              alt:
+                $ref: "#/components/schemas/LocalizedText"
+            required:
+              - url
+            additionalProperties: false
+        description:
+          $ref: "#/components/schemas/LocalizedText"
+        equipment:
+          type: array
+          items:
+            $ref: "#/components/schemas/EquipmentItem"
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocalizedText"
+        priceRange:
+          type: object
+          properties:
+            min:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            max:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+          required:
+            - min
+            - max
+          additionalProperties: false
+        maintenanceNotice:
+          $ref: "#/components/schemas/LocalizedText"
+      required:
+        - id
+        - hubId
+        - name
+        - type
+        - sizeM2
+        - maxOccupancy
+        - status
+        - priceFrom
+        - tags
+        - photos
+        - description
+        - equipment
+        - rules
+        - priceRange
+      additionalProperties: false
+    StudioSummary:
+      $id: "#/components/schemas/StudioSummary"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        hubId:
+          type: string
+          minLength: 1
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - light
+            - dark
+        sizeM2:
+          type: number
+          exclusiveMinimum: 0
+        maxOccupancy:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        photo:
+          type: object
+          properties:
+            url:
+              type: string
+            alt:
+              $ref: "#/components/schemas/LocalizedText"
+          required:
+            - url
+          additionalProperties: false
+        status:
+          type: string
+          enum:
+            - active
+            - maintenance
+        priceFrom:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - hubId
+        - name
+        - type
+        - sizeM2
+        - maxOccupancy
+        - status
+        - priceFrom
+        - tags
+      additionalProperties: false
+    EquipmentItem:
+      $id: "#/components/schemas/EquipmentItem"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        studioId:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          enum:
+            - racks_benches
+            - free_weights
+            - cardio
+            - pilates_yoga
+            - accessories
+        name:
+          $ref: "#/components/schemas/LocalizedText"
+        brand:
+          type: string
+        quantity:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        spec:
+          $ref: "#/components/schemas/LocalizedText"
+        photo:
+          type: object
+          properties:
+            url:
+              type: string
+            alt:
+              $ref: "#/components/schemas/LocalizedText"
+          required:
+            - url
+          additionalProperties: false
+      required:
+        - id
+        - studioId
+        - category
+        - name
+        - quantity
+      additionalProperties: false
+    Party:
+      $id: "#/components/schemas/Party"
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: solo
+          required:
+            - kind
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: partner
+          required:
+            - kind
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: coached
+            clients:
+              type: integer
+              minimum: 1
+              maximum: 2
+          required:
+            - kind
+            - clients
+          additionalProperties: false
+    PriceBreakdown:
+      $id: "#/components/schemas/PriceBreakdown"
+      type: object
+      properties:
+        currency:
+          type: string
+          const: CHF
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                $ref: "#/components/schemas/LocalizedText"
+              amount:
+                type: integer
+                minimum: -9007199254740991
+                maximum: 9007199254740991
+            required:
+              - label
+              - amount
+            additionalProperties: false
+        total:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        vatAmount:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        vatRatePct:
+          type: number
+      required:
+        - currency
+        - lines
+        - total
+        - vatAmount
+        - vatRatePct
+      additionalProperties: false
+    Slot:
+      $id: "#/components/schemas/Slot"
+      type: object
+      properties:
+        studioId:
+          type: string
+          minLength: 1
+        start:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        end:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        state:
+          type: string
+          enum:
+            - free
+            - booked
+            - blocked
+            - past
+        price:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        badge:
+          type: string
+          enum:
+            - off_peak
+            - peak
+        mine:
+          type: boolean
+      required:
+        - studioId
+        - start
+        - end
+        - state
+      additionalProperties: false
+    Availability:
+      $id: "#/components/schemas/Availability"
+      type: object
+      properties:
+        hubId:
+          type: string
+          minLength: 1
+        date:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+        timezone:
+          type: string
+        partySize:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        bookableUntil:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+        studios:
+          type: array
+          items:
+            type: object
+            properties:
+              studioId:
+                type: string
+                minLength: 1
+              slots:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Slot"
+            required:
+              - studioId
+              - slots
+            additionalProperties: false
+      required:
+        - hubId
+        - date
+        - timezone
+        - partySize
+        - bookableUntil
+        - studios
+      additionalProperties: false
+    Participant:
+      $id: "#/components/schemas/Participant"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        userId:
+          type: string
+          minLength: 1
+        displayName:
+          type: string
+        invitedEmail:
+          type: string
+        invitedPhone:
+          type: string
+        role:
+          type: string
+          enum:
+            - owner
+            - coach
+            - client
+            - guest
+        inviteStatus:
+          type: string
+          enum:
+            - invited
+            - accepted
+            - declined
+            - expired
+            - left
+        hasOwnCredential:
+          type: boolean
+      required:
+        - id
+        - displayName
+        - role
+        - inviteStatus
+        - hasOwnCredential
+      additionalProperties: false
+    Booking:
+      $id: "#/components/schemas/Booking"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        hub:
+          type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            timezone:
+              type: string
+            address:
+              $ref: "#/components/schemas/Address"
+          required:
+            - id
+            - name
+            - timezone
+            - address
+          additionalProperties: false
+        studio:
+          type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            type:
+              type: string
+              enum:
+                - light
+                - dark
+          required:
+            - id
+            - name
+            - type
+          additionalProperties: false
+        ownerUserId:
+          type: string
+          minLength: 1
+        myRole:
+          type: string
+          enum:
+            - owner
+            - coach
+            - client
+            - guest
+        start:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        end:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        slotCount:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        party:
+          $ref: "#/components/schemas/Party"
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/Participant"
+        status:
+          type: string
+          enum:
+            - pending_payment
+            - confirmed
+            - in_progress
+            - completed
+            - cancelled_by_user
+            - cancelled_by_gymhub
+            - no_show
+            - expired
+        priceBreakdown:
+          $ref: "#/components/schemas/PriceBreakdown"
+        paymentId:
+          type: string
+          minLength: 1
+        policy:
+          type: object
+          properties:
+            fullRefundUntil:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            partialRefundUntil:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            partialRefundPct:
+              type: number
+          required:
+            - fullRefundUntil
+            - partialRefundUntil
+            - partialRefundPct
+          additionalProperties: false
+        access:
+          type: object
+          properties:
+            hubFrom:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            hubUntil:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            studioFrom:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            studioUntil:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            studioEarlyEntry:
+              type: boolean
+          required:
+            - hubFrom
+            - hubUntil
+            - studioFrom
+            - studioUntil
+            - studioEarlyEntry
+          additionalProperties: false
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        cancelledAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        rated:
+          type: boolean
+      required:
+        - id
+        - hub
+        - studio
+        - ownerUserId
+        - myRole
+        - start
+        - end
+        - slotCount
+        - party
+        - participants
+        - status
+        - priceBreakdown
+        - policy
+        - access
+        - createdAt
+      additionalProperties: false
+    Hold:
+      $id: "#/components/schemas/Hold"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        hub:
+          type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            timezone:
+              type: string
+            address:
+              $ref: "#/components/schemas/Address"
+          required:
+            - id
+            - name
+            - timezone
+            - address
+          additionalProperties: false
+        studio:
+          type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            type:
+              type: string
+              enum:
+                - light
+                - dark
+          required:
+            - id
+            - name
+            - type
+          additionalProperties: false
+        start:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        end:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        slotCount:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        party:
+          $ref: "#/components/schemas/Party"
+        priceBreakdown:
+          $ref: "#/components/schemas/PriceBreakdown"
+        expiresAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        policy:
+          type: object
+          properties:
+            fullRefundUntil:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            partialRefundUntil:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            partialRefundPct:
+              type: number
+          required:
+            - fullRefundUntil
+            - partialRefundUntil
+            - partialRefundPct
+          additionalProperties: false
+        access:
+          type: object
+          properties:
+            hubFrom:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            hubUntil:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            studioFrom:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            studioUntil:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            studioEarlyEntry:
+              type: boolean
+          required:
+            - hubFrom
+            - hubUntil
+            - studioFrom
+            - studioUntil
+            - studioEarlyEntry
+          additionalProperties: false
+      required:
+        - id
+        - hub
+        - studio
+        - start
+        - end
+        - slotCount
+        - party
+        - priceBreakdown
+        - expiresAt
+        - policy
+        - access
+      additionalProperties: false
+    RefundQuote:
+      $id: "#/components/schemas/RefundQuote"
+      type: object
+      properties:
+        bookingId:
+          type: string
+          minLength: 1
+        tier:
+          type: string
+          enum:
+            - full
+            - partial
+            - none
+        refundPct:
+          type: number
+        amount:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        destination:
+          type: string
+          enum:
+            - original_method
+            - credit
+        destinationLabel:
+          type: string
+        validUntil:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - bookingId
+        - tier
+        - refundPct
+        - amount
+        - destination
+        - validUntil
+      additionalProperties: false
+    ExtensionOffer:
+      $id: "#/components/schemas/ExtensionOffer"
+      oneOf:
+        - type: object
+          properties:
+            available:
+              type: boolean
+              const: true
+            bookingId:
+              type: string
+              minLength: 1
+            extraSlots:
+              type: integer
+              exclusiveMinimum: 0
+              maximum: 9007199254740991
+            newEnd:
+              type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            price:
+              $ref: "#/components/schemas/PriceBreakdown"
+          required:
+            - available
+            - bookingId
+            - extraSlots
+            - newEnd
+            - price
+          additionalProperties: false
+        - type: object
+          properties:
+            available:
+              type: boolean
+              const: false
+            bookingId:
+              type: string
+              minLength: 1
+            reason:
+              type: string
+              enum:
+                - next_slot_taken
+                - closing_time
+                - max_duration
+                - too_early
+                - ended
+          required:
+            - available
+            - bookingId
+            - reason
+          additionalProperties: false
+    AccessCredential:
+      $id: "#/components/schemas/AccessCredential"
+      type: object
+      properties:
+        bookingId:
+          type: string
+          minLength: 1
+        participantId:
+          type: string
+          minLength: 1
+        kind:
+          type: string
+          const: code
+        code:
+          type: string
+        validFrom:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        validUntil:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        doors:
+          type: array
+          items:
+            type: object
+            properties:
+              door:
+                type: string
+                enum:
+                  - hub
+                  - studio
+              validFrom:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+              validUntil:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            required:
+              - door
+              - validFrom
+              - validUntil
+            additionalProperties: false
+        instructions:
+          $ref: "#/components/schemas/LocalizedText"
+        supportsRemoteUnlock:
+          type: boolean
+      required:
+        - bookingId
+        - participantId
+        - kind
+        - code
+        - validFrom
+        - validUntil
+        - doors
+        - instructions
+        - supportsRemoteUnlock
+      additionalProperties: false
+    Invite:
+      $id: "#/components/schemas/Invite"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        bookingId:
+          type: string
+          minLength: 1
+        hub:
+          type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            timezone:
+              type: string
+            address:
+              $ref: "#/components/schemas/Address"
+          required:
+            - id
+            - name
+            - timezone
+            - address
+          additionalProperties: false
+        studio:
+          type: object
+          properties:
+            id:
+              type: string
+              minLength: 1
+            name:
+              type: string
+            type:
+              type: string
+              enum:
+                - light
+                - dark
+          required:
+            - id
+            - name
+            - type
+          additionalProperties: false
+        start:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        end:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        inviterName:
+          type: string
+        role:
+          type: string
+          enum:
+            - owner
+            - coach
+            - client
+            - guest
+        status:
+          type: string
+          enum:
+            - invited
+            - accepted
+            - declined
+            - expired
+            - left
+        expiresAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - id
+        - bookingId
+        - hub
+        - studio
+        - start
+        - end
+        - inviterName
+        - role
+        - status
+        - expiresAt
+      additionalProperties: false
+    User:
+      $id: "#/components/schemas/User"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        role:
+          type: string
+          enum:
+            - individual
+            - coach
+        coachApplication:
+          type: string
+          enum:
+            - none
+            - pending
+            - approved
+            - rejected
+        level:
+          type: string
+          enum:
+            - bronze
+            - silver
+            - gold
+        levelProgress:
+          type: object
+          properties:
+            hoursInWindow:
+              type: number
+            windowDays:
+              type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            nextLevel:
+              type: string
+              enum:
+                - bronze
+                - silver
+                - gold
+            hoursToNext:
+              type: number
+          required:
+            - hoursInWindow
+            - windowDays
+          additionalProperties: false
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        emailVerified:
+          type: boolean
+        phone:
+          type: string
+        phoneVerified:
+          type: boolean
+        address:
+          $ref: "#/components/schemas/Address"
+        dateOfBirth:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+        photoUrl:
+          type: string
+        language:
+          type: string
+          enum:
+            - de
+            - en
+        idVerification:
+          $ref: "#/components/schemas/IdVerification"
+        identityLocked:
+          type: boolean
+        acceptedDocuments:
+          type: array
+          items:
+            type: object
+            properties:
+              docId:
+                type: string
+              version:
+                type: string
+              acceptedAt:
+                type: string
+                format: date-time
+                pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+            required:
+              - docId
+              - version
+              - acceptedAt
+            additionalProperties: false
+        documentsToAccept:
+          type: array
+          items:
+            type: string
+        consents:
+          type: object
+          properties:
+            marketing:
+              type: object
+              properties:
+                granted:
+                  type: boolean
+                at:
+                  type: string
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+              required:
+                - granted
+              additionalProperties: false
+            analytics:
+              type: object
+              properties:
+                granted:
+                  type: boolean
+                at:
+                  type: string
+                  format: date-time
+                  pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+              required:
+                - granted
+              additionalProperties: false
+          required:
+            - marketing
+            - analytics
+          additionalProperties: false
+        notificationPrefs:
+          type: object
+          properties:
+            reminders:
+              type: boolean
+            extensionOffers:
+              type: boolean
+            marketing:
+              type: boolean
+          required:
+            - reminders
+            - extensionOffers
+            - marketing
+          additionalProperties: false
+        billing:
+          type: object
+          properties:
+            companyName:
+              type: string
+            address:
+              $ref: "#/components/schemas/Address"
+            uid:
+              type: string
+          additionalProperties: false
+        readiness:
+          type: object
+          properties:
+            bookingReady:
+              type: boolean
+            missing:
+              type: array
+              items:
+                type: string
+                enum:
+                  - email_verified
+                  - phone_verified
+                  - details_complete
+                  - documents_accepted
+                  - id_approved
+                  - payment_method
+          required:
+            - bookingReady
+            - missing
+          additionalProperties: false
+        hasCompletedBooking:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - id
+        - role
+        - coachApplication
+        - level
+        - levelProgress
+        - emailVerified
+        - phoneVerified
+        - language
+        - idVerification
+        - identityLocked
+        - acceptedDocuments
+        - documentsToAccept
+        - consents
+        - notificationPrefs
+        - readiness
+        - hasCompletedBooking
+        - createdAt
+      additionalProperties: false
+    IdVerification:
+      $id: "#/components/schemas/IdVerification"
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - not_started
+            - in_progress
+            - pending_review
+            - approved
+            - rejected
+            - retry_required
+        attemptsUsed:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        maxAttempts:
+          type: integer
+          exclusiveMinimum: 0
+          maximum: 9007199254740991
+        rejectionReason:
+          type: string
+          enum:
+            - blurry
+            - expired
+            - mismatch
+            - underage
+            - duplicate
+            - other
+        reviewEtaMin:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        decidedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - status
+        - attemptsUsed
+        - maxAttempts
+      additionalProperties: false
+    PaymentMethod:
+      $id: "#/components/schemas/PaymentMethod"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum:
+            - card
+            - twint
+            - apple_pay
+            - google_pay
+        brand:
+          type: string
+        last4:
+          type: string
+        expMonth:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        expYear:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        isDefault:
+          type: boolean
+      required:
+        - id
+        - type
+        - isDefault
+      additionalProperties: false
+    Payment:
+      $id: "#/components/schemas/Payment"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        kind:
+          type: string
+          enum:
+            - payment
+            - refund
+        bookingId:
+          type: string
+          minLength: 1
+        amount:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        currency:
+          type: string
+          const: CHF
+        methodLabel:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - succeeded
+            - failed
+            - refunded
+            - partially_refunded
+        description:
+          $ref: "#/components/schemas/LocalizedText"
+        createdAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        receiptUrl:
+          type: string
+      required:
+        - id
+        - kind
+        - amount
+        - currency
+        - methodLabel
+        - status
+        - description
+        - createdAt
+      additionalProperties: false
+    Session:
+      $id: "#/components/schemas/Session"
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        userId:
+          type: string
+          minLength: 1
+        isNewUser:
+          type: boolean
+      required:
+        - accessToken
+        - refreshToken
+        - expiresAt
+        - userId
+        - isNewUser
+      additionalProperties: false
+    OtpChallenge:
+      $id: "#/components/schemas/OtpChallenge"
+      type: object
+      properties:
+        challengeId:
+          type: string
+          minLength: 1
+        channel:
+          type: string
+          enum:
+            - email
+            - sms
+        destination:
+          type: string
+        codeLength:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        expiresAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - challengeId
+        - channel
+        - destination
+        - codeLength
+        - expiresAt
+      additionalProperties: false
+    LegalDoc:
+      $id: "#/components/schemas/LegalDoc"
+      type: object
+      properties:
+        id:
+          type: string
+          enum:
+            - terms
+            - privacy
+            - house_rules
+            - waiver
+            - impressum
+            - cookies
+        version:
+          type: string
+        effectiveDate:
+          type: string
+          format: date
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        url:
+          $ref: "#/components/schemas/LocalizedText"
+        requiresAcceptance:
+          type: boolean
+      required:
+        - id
+        - version
+        - effectiveDate
+        - title
+        - url
+        - requiresAcceptance
+      additionalProperties: false
+    Faq:
+      $id: "#/components/schemas/Faq"
+      type: object
+      properties:
+        language:
+          type: string
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              items:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    question:
+                      type: string
+                    answer:
+                      type: string
+                  required:
+                    - id
+                    - question
+                    - answer
+                  additionalProperties: false
+            required:
+              - id
+              - title
+              - items
+            additionalProperties: false
+      required:
+        - language
+        - categories
+      additionalProperties: false
+    StartAuthResponse:
+      $id: "#/components/schemas/StartAuthResponse"
+      oneOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: otp_sent
+            challenge:
+              $ref: "#/components/schemas/OtpChallenge"
+          required:
+            - kind
+            - challenge
+          additionalProperties: false
+        - type: object
+          properties:
+            kind:
+              type: string
+              const: session
+            session:
+              $ref: "#/components/schemas/Session"
+          required:
+            - kind
+            - session
+          additionalProperties: false
+    VerifyOtpResponse:
+      $id: "#/components/schemas/VerifyOtpResponse"
+      oneOf:
+        - type: object
+          properties:
+            channel:
+              type: string
+              const: email
+            session:
+              $ref: "#/components/schemas/Session"
+          required:
+            - channel
+            - session
+          additionalProperties: false
+        - type: object
+          properties:
+            channel:
+              type: string
+              const: sms
+            phoneVerified:
+              type: boolean
+              const: true
+          required:
+            - channel
+            - phoneVerified
+          additionalProperties: false
+    LogoutResponse:
+      $id: "#/components/schemas/LogoutResponse"
+      type: object
+      properties:
+        ok:
+          type: boolean
+          const: true
+      required:
+        - ok
+      additionalProperties: false
+    GetLegalDocsResponse:
+      $id: "#/components/schemas/GetLegalDocsResponse"
+      type: array
+      items:
+        $ref: "#/components/schemas/LegalDoc"
+    StartIdVerificationResponse:
+      $id: "#/components/schemas/StartIdVerificationResponse"
+      type: object
+      properties:
+        sessionId:
+          type: string
+          minLength: 1
+        provider:
+          type: string
+        sdkToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - sessionId
+        - provider
+        - sdkToken
+        - expiresAt
+      additionalProperties: false
+    ListHubsResponse:
+      $id: "#/components/schemas/ListHubsResponse"
+      type: array
+      items:
+        $ref: "#/components/schemas/Hub"
+    ConfirmBookingResponse:
+      $id: "#/components/schemas/ConfirmBookingResponse"
+      oneOf:
+        - type: object
+          properties:
+            status:
+              type: string
+              const: confirmed
+            booking:
+              $ref: "#/components/schemas/Booking"
+          required:
+            - status
+            - booking
+          additionalProperties: false
+        - type: object
+          properties:
+            status:
+              type: string
+              const: requires_action
+            paymentClientSecret:
+              type: string
+          required:
+            - status
+            - paymentClientSecret
+          additionalProperties: false
+    CancelBookingResponse:
+      $id: "#/components/schemas/CancelBookingResponse"
+      type: object
+      properties:
+        booking:
+          $ref: "#/components/schemas/Booking"
+        refund:
+          $ref: "#/components/schemas/Payment"
+      required:
+        - booking
+      additionalProperties: false
+    ListBookingsResponse:
+      $id: "#/components/schemas/ListBookingsResponse"
+      type: array
+      items:
+        $ref: "#/components/schemas/Booking"
+    InviteParticipantResponse:
+      $id: "#/components/schemas/InviteParticipantResponse"
+      type: object
+      properties:
+        participant:
+          $ref: "#/components/schemas/Participant"
+        shareUrl:
+          type: string
+      required:
+        - participant
+      additionalProperties: false
+    RemoteUnlockResponse:
+      $id: "#/components/schemas/RemoteUnlockResponse"
+      type: object
+      properties:
+        opened:
+          type: boolean
+        at:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required:
+        - opened
+        - at
+      additionalProperties: false
+    ListPaymentMethodsResponse:
+      $id: "#/components/schemas/ListPaymentMethodsResponse"
+      type: array
+      items:
+        $ref: "#/components/schemas/PaymentMethod"
+    CreateSetupIntentResponse:
+      $id: "#/components/schemas/CreateSetupIntentResponse"
+      type: object
+      properties:
+        clientSecret:
+          type: string
+        customerId:
+          type: string
+        ephemeralKey:
+          type: string
+      required:
+        - clientSecret
+      additionalProperties: false
+    RemovePaymentMethodResponse:
+      $id: "#/components/schemas/RemovePaymentMethodResponse"
+      type: array
+      items:
+        $ref: "#/components/schemas/PaymentMethod"
+    SetDefaultPaymentMethodResponse:
+      $id: "#/components/schemas/SetDefaultPaymentMethodResponse"
+      type: array
+      items:
+        $ref: "#/components/schemas/PaymentMethod"
+    ListPaymentsResponse:
+      $id: "#/components/schemas/ListPaymentsResponse"
+      type: array
+      items:
+        $ref: "#/components/schemas/Payment"
+    ReportIssueResponse:
+      $id: "#/components/schemas/ReportIssueResponse"
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+      required:
+        - id
+      additionalProperties: false
+    RateSessionResponse:
+      $id: "#/components/schemas/RateSessionResponse"
+      type: object
+      properties:
+        promptStoreReview:
+          type: boolean
+      required:
+        - promptStoreReview
+      additionalProperties: false
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
