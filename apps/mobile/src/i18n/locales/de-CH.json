@@ -1,0 +1,222 @@
+{
+  "common": {
+    "appName": "GymHub",
+    "loading": "Wird geladen …",
+    "retry": "Nochmals versuchen",
+    "cancel": "Abbrechen",
+    "ok": "OK",
+    "close": "Schliessen",
+    "help": "Hilfe"
+  },
+  "tabs": {
+    "home": "Start",
+    "book": "Buchen",
+    "bookings": "Buchungen",
+    "profile": "Profil"
+  },
+  "home": {
+    "greeting": "Hallo {{name}}",
+    "greetingAnon": "Willkommen bei GymHub",
+    "nextBooking": "Nächste Buchung",
+    "nextBookingAt": "{{studio}} · {{when}}",
+    "noBooking": "Keine anstehenden Buchungen",
+    "setupBanner_one": "Schliesse die Einrichtung ab, um zu buchen (noch {{count}} Schritt)",
+    "setupBanner_other": "Schliesse die Einrichtung ab, um zu buchen (noch {{count}} Schritte)",
+    "placeholder": "Der vollständige Startbildschirm folgt als Nächstes."
+  },
+  "book": {
+    "placeholder": "Das Buchen folgt als Nächstes."
+  },
+  "bookings": {
+    "placeholder": "Hier erscheinen deine Buchungen."
+  },
+  "profile": {
+    "notSignedIn": "Nicht angemeldet",
+    "placeholder": "Profil und Einstellungen folgen als Nächstes.",
+    "version": "Version {{version}} · {{api}}",
+    "demoModeUnlocked": "Der Demo-Modus ist aktiv. Öffne das Dev-Menü über den DEV-Knopf.",
+    "role": {
+      "individual": "Mitglied",
+      "coach": "Coach"
+    },
+    "level": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    }
+  },
+  "help": {
+    "title": "Hilfe",
+    "emergency": "Notfall",
+    "emergencyHint": "Wenn jemand in Gefahr ist, ruf zuerst diese Nummern an.",
+    "placeholder": "Support, FAQ und Hausregeln folgen als Nächstes."
+  },
+  "gate": {
+    "maintenanceTitle": "Wir machen gerade Wartungsarbeiten",
+    "maintenanceBody": "GymHub ist kurz nicht verfügbar. Bitte versuche es in ein paar Minuten nochmals.",
+    "updateTitle": "Update erforderlich",
+    "updateBody": "Diese Version von GymHub wird nicht mehr unterstützt. Bitte aktualisiere die App, um fortzufahren."
+  },
+  "readiness": {
+    "email_verified": "E-Mail bestätigen",
+    "phone_verified": "Telefonnummer bestätigen",
+    "details_complete": "Persönliche Angaben ergänzen",
+    "documents_accepted": "Bedingungen akzeptieren",
+    "id_approved": "Ausweis prüfen lassen",
+    "payment_method": "Karte hinzufügen"
+  },
+  "errors": {
+    "unknown": "Etwas ist schiefgelaufen. Bitte versuche es nochmals.",
+    "network": "Du bist offline. Prüfe deine Verbindung und versuche es nochmals.",
+    "server_error": "Bei uns ist etwas schiefgelaufen. Bitte versuche es nochmals.",
+    "rate_limited": "Zu viele Versuche. Bitte warte einen Moment.",
+    "maintenance": "GymHub ist wegen Wartungsarbeiten kurz nicht verfügbar.",
+    "upgrade_required": "Bitte aktualisiere die App, um fortzufahren.",
+    "unauthorized": "Bitte melde dich erneut an.",
+    "forbidden": "Das ist nicht möglich.",
+    "not_found": "Das haben wir nicht gefunden.",
+    "validation_failed": "Bitte prüfe deine Eingaben.",
+    "otp_invalid": "Dieser Code stimmt nicht.",
+    "otp_expired": "Dieser Code ist abgelaufen. Fordere einen neuen an.",
+    "otp_attempts_exceeded": "Zu viele falsche Codes. Fordere einen neuen an.",
+    "email_taken": "Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.",
+    "phone_taken": "Diese Telefonnummer wird bereits von einem anderen Konto verwendet.",
+    "identity_locked": "Name und Geburtsdatum sind verifiziert. Für Änderungen kontaktiere den Support.",
+    "idv_attempts_exceeded": "Du hast alle Versuche für die Ausweisprüfung aufgebraucht. Bitte kontaktiere den Support.",
+    "idv_not_allowed": "Deine Ausweisprüfung ist bereits abgeschlossen oder in Prüfung.",
+    "not_booking_ready": "Schliesse die Einrichtung deines Kontos ab, um zu buchen.",
+    "slot_taken": "Dieser Slot wurde gerade gebucht. Bitte wähle einen anderen.",
+    "hold_expired": "Deine Reservierung ist abgelaufen. Bitte wähle den Slot erneut.",
+    "overlapping_booking": "Du hast zu dieser Zeit bereits eine Buchung.",
+    "max_active_bookings": "Du hast die maximale Anzahl anstehender Buchungen erreicht.",
+    "outside_booking_window": "Diese Zeit kann nicht gebucht werden.",
+    "invalid_party": "Diese Anzahl Personen ist für diese Buchung nicht möglich.",
+    "cancellation_not_allowed": "Diese Buchung kann nicht mehr storniert werden.",
+    "extension_unavailable": "Diese Session kann nicht verlängert werden.",
+    "invite_expired": "Diese Einladung ist abgelaufen.",
+    "party_full": "Diese Session ist bereits voll.",
+    "partner_not_verified": "Trainingspartner brauchen ein verifiziertes GymHub-Konto.",
+    "payment_declined": "Deine Zahlung wurde abgelehnt. Versuche es mit einer anderen Zahlungsart.",
+    "last_payment_method_required": "Behalte mindestens eine Karte, solange du anstehende Buchungen hast.",
+    "access_not_available": "Dein Türcode ist gerade nicht verfügbar."
+  },
+  "notifications": {
+    "booking_confirmed": {
+      "title": "Buchung bestätigt",
+      "body": "Dark 1, morgen um 18:00. Die Quittung ist in deinem Posteingang."
+    },
+    "reminder": { "title": "Bis bald", "body": "Deine Session in Dark 1 beginnt in 1 Stunde." },
+    "access_ready": {
+      "title": "Dein Code ist bereit",
+      "body": "Du kannst den Hub jetzt betreten."
+    },
+    "session_ending": {
+      "title": "Noch 10 Minuten",
+      "body": "Zeit zum Abwischen und Gewichte zurücklegen."
+    },
+    "extension_available": {
+      "title": "Das Studio ist nach dir frei",
+      "body": "1 Stunde für CHF 36.00 anhängen?"
+    },
+    "invite_received": {
+      "title": "Du bist eingeladen",
+      "body": "Anna hat dich zum gemeinsamen Training eingeladen."
+    },
+    "booking_cancelled_by_gymhub": {
+      "title": "Buchung storniert",
+      "body": "Wir mussten deine Buchung stornieren. Du erhältst den vollen Betrag zurück. Entschuldige!"
+    },
+    "refund_processed": {
+      "title": "Rückerstattung veranlasst",
+      "body": "CHF 36.00 gehen zurück auf deine Karte."
+    },
+    "payment_failed": {
+      "title": "Zahlung fehlgeschlagen",
+      "body": "Bitte aktualisiere deine Zahlungsart."
+    },
+    "idv_decided": {
+      "title": "Ausweisprüfung abgeschlossen",
+      "body": "Du bist verifiziert und kannst buchen."
+    },
+    "level_changed": {
+      "title": "Du bist jetzt Silver",
+      "body": "Buche 21 Tage im Voraus und erhalte 5 % Rabatt."
+    },
+    "hub_opening": { "title": "GymHub Oerlikon ist offen", "body": "Buche deine erste Session." }
+  },
+  "mockVendors": {
+    "idvTitle": "Simulierte Ausweisprüfung",
+    "idvBody": "In der echten App scannt hier der Anbieter deinen Ausweis und nimmt ein Selfie auf.",
+    "idvComplete": "Scan abschliessen",
+    "addCardTitle": "Simuliertes Zahlungsfenster",
+    "addCardBody": "In der echten App öffnet sich hier das Zahlungsfenster von Stripe.",
+    "addCard": "Testkarte hinzufügen",
+    "threeDsTitle": "Simuliertes 3-D Secure",
+    "threeDsBody": "Deine Bank bittet dich, diese Zahlung zu bestätigen.",
+    "approve": "Bestätigen",
+    "fail": "Ablehnen"
+  },
+  "dev": {
+    "title": "Dev-Menü",
+    "button": "DEV",
+    "session": "Sitzung",
+    "signedInAs": "Angemeldet als {{name}}",
+    "signedOut": "Abgemeldet",
+    "signOut": "Abmelden",
+    "levelRole": "Level und Rolle (aktueller User)",
+    "clock": "Simulierte Uhr",
+    "clockNow": "Jetzt: {{time}}",
+    "clockOffset": "Verschiebung: {{offset}}",
+    "clockReal": "Echtzeit",
+    "clockPlusHour": "+1 h",
+    "clockPlusDay": "+1 Tag",
+    "clockBeforeNext": "10 Min. vor nächster Buchung",
+    "clockBeforeEnd": "15 Min. vor deren Ende",
+    "noNextBooking": "Dieser User hat keine anstehende Buchung.",
+    "language": "Sprache",
+    "vendors": "Ergebnisse der Anbieter",
+    "idv": "Ausweisprüfung",
+    "idvOutcome": {
+      "approve": "Bestätigen",
+      "reject": "Ablehnen",
+      "pending": "In Prüfung lassen"
+    },
+    "payment": "Zahlung",
+    "paymentOutcome": {
+      "succeed": "Erfolgreich",
+      "decline": "Abgelehnt",
+      "require_3ds": "3-D Secure"
+    },
+    "api": "API",
+    "latency": "Simulierte Latenz",
+    "validate": "Antworten validieren",
+    "offline": "Offline",
+    "errorInjection": "Fehler simulieren",
+    "errorMode": {
+      "off": "Aus",
+      "next": "Nächster Aufruf",
+      "random": "Zufällig 20 %"
+    },
+    "errorCode": "Fehlercode",
+    "errorOperation": "Operation",
+    "anyOperation": "alle",
+    "appStates": "App-Zustände",
+    "maintenance": "Wartungsmodus",
+    "forceUpdate": "Update erzwingen",
+    "push": "Push simulieren",
+    "pushPreview": "Simulierter Push",
+    "data": "Demo-Daten",
+    "resetData": "Demo-Daten zurücksetzen",
+    "resetDataConfirm": "Alle Mock-Daten neu aus dem Seed aufbauen? Buchungen aus der Demo gehen verloren.",
+    "resetDone": "Demo-Daten zurückgesetzt.",
+    "resetSettings": "Dev-Einstellungen zurücksetzen",
+    "showButton": "DEV-Knopf anzeigen",
+    "lockDemo": "Demo-Modus ausschalten",
+    "info": "API: {{api}} · Konfiguration: {{config}}",
+    "configSource": {
+      "builtin": "eingebaut",
+      "cache": "zwischengespeichert",
+      "network": "live"
+    }
+  }
+}

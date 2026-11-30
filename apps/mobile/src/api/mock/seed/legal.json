@@ -1,0 +1,68 @@
+[
+  {
+    "id": "terms",
+    "version": "2026-11-30",
+    "effectiveDate": "2026-11-30",
+    "requiresAcceptance": true,
+    "title": { "de": "Allgemeine Geschäftsbedingungen", "en": "Terms of Service" },
+    "url": {
+      "de": "https://gymhub.studio/de/legal/terms",
+      "en": "https://gymhub.studio/en/legal/terms"
+    }
+  },
+  {
+    "id": "privacy",
+    "version": "2026-11-30",
+    "effectiveDate": "2026-11-30",
+    "requiresAcceptance": true,
+    "title": { "de": "Datenschutzerklärung", "en": "Privacy Policy" },
+    "url": {
+      "de": "https://gymhub.studio/de/legal/privacy",
+      "en": "https://gymhub.studio/en/legal/privacy"
+    }
+  },
+  {
+    "id": "house_rules",
+    "version": "2026-11-30",
+    "effectiveDate": "2026-11-30",
+    "requiresAcceptance": true,
+    "title": { "de": "Hausregeln", "en": "House Rules" },
+    "url": {
+      "de": "https://gymhub.studio/de/legal/house-rules",
+      "en": "https://gymhub.studio/en/legal/house-rules"
+    }
+  },
+  {
+    "id": "waiver",
+    "version": "2026-11-30",
+    "effectiveDate": "2026-11-30",
+    "requiresAcceptance": true,
+    "title": { "de": "Haftungsausschluss", "en": "Liability waiver" },
+    "url": {
+      "de": "https://gymhub.studio/de/legal/waiver",
+      "en": "https://gymhub.studio/en/legal/waiver"
+    }
+  },
+  {
+    "id": "impressum",
+    "version": "2026-11-30",
+    "effectiveDate": "2026-11-30",
+    "requiresAcceptance": false,
+    "title": { "de": "Impressum", "en": "Legal notice" },
+    "url": {
+      "de": "https://gymhub.studio/de/legal/impressum",
+      "en": "https://gymhub.studio/en/legal/impressum"
+    }
+  },
+  {
+    "id": "cookies",
+    "version": "2026-11-30",
+    "effectiveDate": "2026-11-30",
+    "requiresAcceptance": false,
+    "title": { "de": "Cookie- und Analysehinweis", "en": "Cookie and analytics notice" },
+    "url": {
+      "de": "https://gymhub.studio/de/legal/cookies",
+      "en": "https://gymhub.studio/en/legal/cookies"
+    }
+  }
+]

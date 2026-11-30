@@ -1,0 +1,63 @@
+[
+  {
+    "id": "hub-zurich",
+    "slug": "zurich",
+    "name": "GymHub Studios Zürich",
+    "address": {
+      "street": "Neugasse",
+      "number": "1",
+      "postcode": "8005",
+      "city": "Zürich",
+      "country": "CH"
+    },
+    "geo": { "lat": 47.3849, "lng": 8.5296 },
+    "timezone": "Europe/Zurich",
+    "openingHours": {
+      "mon": { "open": "06:00", "close": "24:00" },
+      "tue": { "open": "06:00", "close": "24:00" },
+      "wed": { "open": "06:00", "close": "24:00" },
+      "thu": { "open": "06:00", "close": "24:00" },
+      "fri": { "open": "06:00", "close": "24:00" },
+      "sat": { "open": "06:00", "close": "24:00" },
+      "sun": { "open": "06:00", "close": "24:00" }
+    },
+    "photos": [],
+    "description": {
+      "de": "Vier private, schallisolierte Trainingsstudios im Kreis 5. Ohne Personal, ohne Wartezeit, nur du und dein Training.",
+      "en": "Four private, sound-isolated training studios in Zürich's Kreis 5. No staff, no waiting: just you and your training."
+    },
+    "sharedAmenities": ["shower", "toilet", "waiting_room", "water"],
+    "accessInstructions": {
+      "de": "Eingang an der Neugasse. Mit deinem Code öffnest du die Haustür; der Warteraum ist im Erdgeschoss links.",
+      "en": "Entrance on Neugasse. Your code opens the front door; the waiting room is on the ground floor, on the left."
+    },
+    "transportNotes": {
+      "de": "Tram 4, 13, 17 bis «Limmatplatz» oder S-Bahn bis Hardbrücke. Keine eigenen Parkplätze.",
+      "en": "Tram 4, 13 or 17 to «Limmatplatz», or S-Bahn to Hardbrücke. No private parking."
+    },
+    "status": "open"
+  },
+  {
+    "id": "hub-oerlikon",
+    "slug": "oerlikon",
+    "name": "GymHub Oerlikon",
+    "address": {
+      "street": "Adresse folgt",
+      "number": "",
+      "postcode": "8050",
+      "city": "Zürich",
+      "country": "CH"
+    },
+    "geo": { "lat": 47.4111, "lng": 8.5442 },
+    "timezone": "Europe/Zurich",
+    "openingHours": {},
+    "photos": [],
+    "description": {
+      "de": "Unser zweiter Hub in Zürich Nord. Bald verfügbar.",
+      "en": "Our second hub, in Zürich North. Coming soon."
+    },
+    "sharedAmenities": [],
+    "accessInstructions": { "de": "Folgt bei Eröffnung.", "en": "Details at opening." },
+    "status": "coming_soon"
+  }
+]

@@ -1,0 +1,168 @@
+{
+  "version": "mock-1",
+  "values": {
+    "booking": {
+      "slot_duration_min": 60,
+      "slot_alignment": "hour",
+      "max_advance_days": 14,
+      "min_lead_time_min": 0,
+      "late_booking_cutoff_min": 30,
+      "max_consecutive_slots": 3,
+      "max_active_bookings": 6,
+      "payment_hold_min": 10
+    },
+    "session": {
+      "max_people_without_coach": 2,
+      "max_people_with_coach": 3,
+      "max_coaches_per_session": 1,
+      "coach_clients_require_account": false,
+      "partner_requires_verified_account": true
+    },
+    "access": {
+      "hub_entry_before_min": 15,
+      "studio_entry_before_min": 15,
+      "exit_grace_after_min": 10
+    },
+    "cancel": {
+      "full_refund_before_h": 24,
+      "partial_refund_before_h": 6,
+      "partial_refund_pct": 50,
+      "refund_as": "original_method"
+    },
+    "extend": {
+      "offer_before_end_min": 15,
+      "max_extra_slots": 1
+    },
+    "notify": {
+      "reminder_before_min": [1440, 60],
+      "end_warning_before_min": 10
+    },
+    "hub": {
+      "opening_hours": {
+        "mon": {
+          "open": "06:00",
+          "close": "24:00"
+        },
+        "tue": {
+          "open": "06:00",
+          "close": "24:00"
+        },
+        "wed": {
+          "open": "06:00",
+          "close": "24:00"
+        },
+        "thu": {
+          "open": "06:00",
+          "close": "24:00"
+        },
+        "fri": {
+          "open": "06:00",
+          "close": "24:00"
+        },
+        "sat": {
+          "open": "06:00",
+          "close": "24:00"
+        },
+        "sun": {
+          "open": "06:00",
+          "close": "24:00"
+        }
+      }
+    },
+    "id": {
+      "min_age_years": 18,
+      "max_attempts": 3,
+      "review_eta_min": 5
+    },
+    "auth": {
+      "otp_length": 6,
+      "otp_ttl_min": 10,
+      "otp_max_attempts": 5,
+      "biometric_relock_after_min": 5
+    },
+    "pricing": {
+      "currency": "CHF",
+      "vat_rate_pct": 8.1
+    },
+    "levels": {
+      "window_days": 90,
+      "thresholds_hours": {
+        "silver": 10,
+        "gold": 30
+      },
+      "discount_pct": 0
+    },
+    "account": {
+      "deletion_grace_days": 0
+    },
+    "i18n": {
+      "languages": ["de", "en"],
+      "default_language": "de"
+    },
+    "support": {
+      "email": "support@gymhub.studio",
+      "emergency_phone": "+41000000000",
+      "public_emergency_numbers": [
+        {
+          "number": "144",
+          "label": {
+            "de": "Sanität",
+            "en": "Ambulance"
+          }
+        },
+        {
+          "number": "112",
+          "label": {
+            "de": "Notruf",
+            "en": "Emergency"
+          }
+        },
+        {
+          "number": "117",
+          "label": {
+            "de": "Polizei",
+            "en": "Police"
+          }
+        }
+      ],
+      "response_time_h": 24
+    },
+    "app": {
+      "min_supported_version": "0.0.0",
+      "maintenance": {
+        "enabled": false
+      }
+    }
+  },
+  "overrides": {
+    "hubs": {},
+    "roles": {
+      "coach": {
+        "booking": {
+          "max_active_bookings": 40
+        }
+      }
+    },
+    "levels": {
+      "silver": {
+        "booking": {
+          "max_advance_days": 21
+        },
+        "levels": {
+          "discount_pct": 5
+        }
+      },
+      "gold": {
+        "booking": {
+          "max_advance_days": 28
+        },
+        "levels": {
+          "discount_pct": 10
+        },
+        "cancel": {
+          "full_refund_before_h": 6
+        }
+      }
+    }
+  }
+}

@@ -81,12 +81,14 @@ export const BillingDetails = z.object({
   /** Swiss UID / VAT number. */
   uid: z.string().optional(),
 });
+export type BillingDetails = z.infer<typeof BillingDetails>;
 
 export const AcceptedDocument = z.object({
   docId: z.string(),
   version: z.string(),
   acceptedAt: IsoDateTime,
 });
+export type AcceptedDocument = z.infer<typeof AcceptedDocument>;
 
 export const User = z.object({
   id: Id,

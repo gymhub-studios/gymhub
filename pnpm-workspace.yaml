@@ -5,3 +5,5 @@ packages:
 # pnpm blocks dependency build scripts by default; allow only what we need.
 allowBuilds:
   esbuild: true
+  # Ships prebuilt binaries; its script only compiles from source as a fallback.
+  '@parcel/watcher': false

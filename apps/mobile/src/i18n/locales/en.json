@@ -1,0 +1,207 @@
+{
+  "common": {
+    "appName": "GymHub",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "close": "Close",
+    "help": "Help"
+  },
+  "tabs": {
+    "home": "Home",
+    "book": "Book",
+    "bookings": "Bookings",
+    "profile": "Profile"
+  },
+  "home": {
+    "greeting": "Hi {{name}}",
+    "greetingAnon": "Welcome to GymHub",
+    "nextBooking": "Next booking",
+    "nextBookingAt": "{{studio}} · {{when}}",
+    "noBooking": "No upcoming bookings",
+    "setupBanner_one": "Finish setting up to book ({{count}} step left)",
+    "setupBanner_other": "Finish setting up to book ({{count}} steps left)",
+    "placeholder": "The full home screen comes next."
+  },
+  "book": {
+    "placeholder": "Booking comes next."
+  },
+  "bookings": {
+    "placeholder": "Your bookings will appear here."
+  },
+  "profile": {
+    "notSignedIn": "Not signed in",
+    "placeholder": "Profile and settings come next.",
+    "version": "Version {{version}} · {{api}}",
+    "demoModeUnlocked": "Demo mode is on. Use the DEV button to open the dev menu.",
+    "role": {
+      "individual": "Member",
+      "coach": "Coach"
+    },
+    "level": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    }
+  },
+  "help": {
+    "title": "Help",
+    "emergency": "Emergency",
+    "emergencyHint": "If someone is in danger, call these numbers first.",
+    "placeholder": "Support, FAQ and house rules come next."
+  },
+  "gate": {
+    "maintenanceTitle": "We're doing some maintenance",
+    "maintenanceBody": "GymHub is briefly unavailable. Please try again in a few minutes.",
+    "updateTitle": "Update required",
+    "updateBody": "This version of GymHub is no longer supported. Please update the app to continue."
+  },
+  "readiness": {
+    "email_verified": "Verify your email",
+    "phone_verified": "Verify your phone number",
+    "details_complete": "Add your personal details",
+    "documents_accepted": "Accept the terms",
+    "id_approved": "Verify your ID",
+    "payment_method": "Add a card"
+  },
+  "errors": {
+    "unknown": "Something went wrong. Please try again.",
+    "network": "You're offline. Check your connection and try again.",
+    "server_error": "Something went wrong on our side. Please try again.",
+    "rate_limited": "Too many attempts. Please wait a moment.",
+    "maintenance": "GymHub is briefly unavailable for maintenance.",
+    "upgrade_required": "Please update the app to continue.",
+    "unauthorized": "Please log in again.",
+    "forbidden": "You can't do this.",
+    "not_found": "We couldn't find this.",
+    "validation_failed": "Please check your input.",
+    "otp_invalid": "That code isn't right.",
+    "otp_expired": "That code has expired. Request a new one.",
+    "otp_attempts_exceeded": "Too many wrong codes. Request a new one.",
+    "email_taken": "This email is already used by another account.",
+    "phone_taken": "This phone number is already used by another account.",
+    "identity_locked": "Your name and date of birth are verified. Contact support to change them.",
+    "idv_attempts_exceeded": "You've used all ID check attempts. Please contact support.",
+    "idv_not_allowed": "Your ID check is already done or in review.",
+    "not_booking_ready": "Finish setting up your account to book.",
+    "slot_taken": "Someone just booked this slot. Please pick another one.",
+    "hold_expired": "Your reservation expired. Please pick the slot again.",
+    "overlapping_booking": "You already have a booking at this time.",
+    "max_active_bookings": "You've reached the maximum number of upcoming bookings.",
+    "outside_booking_window": "This time can't be booked.",
+    "invalid_party": "This party size isn't possible for this booking.",
+    "cancellation_not_allowed": "This booking can no longer be cancelled.",
+    "extension_unavailable": "This session can't be extended.",
+    "invite_expired": "This invite has expired.",
+    "party_full": "This session is already full.",
+    "partner_not_verified": "Training partners need a verified GymHub account.",
+    "payment_declined": "Your payment was declined. Try another payment method.",
+    "last_payment_method_required": "Keep at least one card while you have upcoming bookings.",
+    "access_not_available": "Your door code isn't available right now."
+  },
+  "notifications": {
+    "booking_confirmed": {
+      "title": "Booking confirmed",
+      "body": "Dark 1, tomorrow at 18:00. Your receipt is in your inbox."
+    },
+    "reminder": { "title": "See you soon", "body": "Your session in Dark 1 starts in 1 hour." },
+    "access_ready": { "title": "Your code is ready", "body": "You can enter the hub now." },
+    "session_ending": {
+      "title": "10 minutes left",
+      "body": "Time to wipe down and put the weights back."
+    },
+    "extension_available": {
+      "title": "Studio is free after you",
+      "body": "Add 1 hour for CHF 36.00?"
+    },
+    "invite_received": { "title": "You're invited", "body": "Anna invited you to train together." },
+    "booking_cancelled_by_gymhub": {
+      "title": "Booking cancelled",
+      "body": "We had to cancel your booking. You get a full refund. Sorry!"
+    },
+    "refund_processed": {
+      "title": "Refund processed",
+      "body": "CHF 36.00 is on its way back to your card."
+    },
+    "payment_failed": { "title": "Payment failed", "body": "Please update your payment method." },
+    "idv_decided": { "title": "ID check done", "body": "You're verified and ready to book." },
+    "level_changed": { "title": "You're now Silver", "body": "Book 21 days ahead and get 5% off." },
+    "hub_opening": { "title": "GymHub Oerlikon is open", "body": "Book your first session." }
+  },
+  "mockVendors": {
+    "idvTitle": "Simulated ID check",
+    "idvBody": "In the real app, the ID-verification vendor scans your ID and takes a selfie here.",
+    "idvComplete": "Finish scan",
+    "addCardTitle": "Simulated payment sheet",
+    "addCardBody": "In the real app, Stripe's payment sheet opens here.",
+    "addCard": "Add test card",
+    "threeDsTitle": "Simulated 3-D Secure",
+    "threeDsBody": "Your bank asks you to confirm this payment.",
+    "approve": "Approve",
+    "fail": "Fail"
+  },
+  "dev": {
+    "title": "Dev menu",
+    "button": "DEV",
+    "session": "Session",
+    "signedInAs": "Signed in as {{name}}",
+    "signedOut": "Signed out",
+    "signOut": "Sign out",
+    "levelRole": "Level and role (current user)",
+    "clock": "Simulated clock",
+    "clockNow": "Now: {{time}}",
+    "clockOffset": "Offset: {{offset}}",
+    "clockReal": "Real time",
+    "clockPlusHour": "+1 h",
+    "clockPlusDay": "+1 day",
+    "clockBeforeNext": "10 min before next booking",
+    "clockBeforeEnd": "15 min before its end",
+    "noNextBooking": "This user has no upcoming booking.",
+    "language": "Language",
+    "vendors": "Vendor outcomes",
+    "idv": "ID verification",
+    "idvOutcome": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "pending": "Stay pending"
+    },
+    "payment": "Payment",
+    "paymentOutcome": {
+      "succeed": "Succeed",
+      "decline": "Decline",
+      "require_3ds": "3-D Secure"
+    },
+    "api": "API",
+    "latency": "Simulated latency",
+    "validate": "Validate responses",
+    "offline": "Offline",
+    "errorInjection": "Error injection",
+    "errorMode": {
+      "off": "Off",
+      "next": "Next call",
+      "random": "Random 20%"
+    },
+    "errorCode": "Error code",
+    "errorOperation": "Operation",
+    "anyOperation": "any",
+    "appStates": "App states",
+    "maintenance": "Maintenance mode",
+    "forceUpdate": "Forced update",
+    "push": "Simulate push",
+    "pushPreview": "Simulated push",
+    "data": "Demo data",
+    "resetData": "Reset demo data",
+    "resetDataConfirm": "Rebuild all mock data from seed? Bookings made during the demo are lost.",
+    "resetDone": "Demo data reset.",
+    "resetSettings": "Reset dev settings",
+    "showButton": "Show DEV button",
+    "lockDemo": "Turn off demo mode",
+    "info": "API: {{api}} · config: {{config}}",
+    "configSource": {
+      "builtin": "built-in",
+      "cache": "cached",
+      "network": "live"
+    }
+  }
+}

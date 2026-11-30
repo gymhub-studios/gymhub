@@ -1,0 +1,273 @@
+[
+  {
+    "id": "studio-light-1",
+    "hubId": "hub-zurich",
+    "name": "Light 1",
+    "type": "light",
+    "sizeM2": 25,
+    "maxOccupancy": 3,
+    "status": "active",
+    "tags": ["reformer", "mats"],
+    "photos": [],
+    "description": {
+      "de": "Helles Studio für Mobility, Pilates und Yoga, mit Reformer.",
+      "en": "Bright studio for mobility, Pilates and yoga, with a Reformer."
+    },
+    "rules": [
+      {
+        "de": "Reformer nach Gebrauch abwischen und Federn entlasten.",
+        "en": "Wipe the Reformer after use and release the springs."
+      }
+    ],
+    "equipment": [
+      {
+        "id": "eq-l1-reformer",
+        "category": "pilates_yoga",
+        "name": { "de": "Pilates-Reformer", "en": "Pilates Reformer" },
+        "quantity": 1
+      },
+      {
+        "id": "eq-l1-mats",
+        "category": "pilates_yoga",
+        "name": { "de": "Yogamatten", "en": "Yoga mats" },
+        "quantity": 4
+      },
+      {
+        "id": "eq-l1-db",
+        "category": "free_weights",
+        "name": { "de": "Kurzhanteln", "en": "Dumbbells" },
+        "quantity": 1,
+        "spec": { "de": "2–24 kg, Paare", "en": "2–24 kg, pairs" }
+      },
+      {
+        "id": "eq-l1-kb",
+        "category": "free_weights",
+        "name": { "de": "Kettlebells", "en": "Kettlebells" },
+        "quantity": 1,
+        "spec": { "de": "4–20 kg", "en": "4–20 kg" }
+      },
+      {
+        "id": "eq-l1-roller",
+        "category": "accessories",
+        "name": { "de": "Faszienrollen", "en": "Foam rollers" },
+        "quantity": 3
+      },
+      {
+        "id": "eq-l1-bands",
+        "category": "accessories",
+        "name": { "de": "Widerstandsbänder", "en": "Resistance bands" },
+        "quantity": 1,
+        "spec": { "de": "Set, leicht bis schwer", "en": "Set, light to heavy" }
+      },
+      {
+        "id": "eq-l1-barre",
+        "category": "pilates_yoga",
+        "name": { "de": "Barre-Zubehör", "en": "Barre props" },
+        "quantity": 1
+      },
+      {
+        "id": "eq-l1-straps",
+        "category": "accessories",
+        "name": { "de": "Stretchbänder", "en": "Stretch straps" },
+        "quantity": 3
+      }
+    ]
+  },
+  {
+    "id": "studio-light-2",
+    "hubId": "hub-zurich",
+    "name": "Light 2",
+    "type": "light",
+    "sizeM2": 22,
+    "maxOccupancy": 3,
+    "status": "active",
+    "tags": ["mats"],
+    "photos": [],
+    "description": {
+      "de": "Ruhiges Studio für Mobility, Yoga und Bodyweight-Training.",
+      "en": "Calm studio for mobility, yoga and bodyweight training."
+    },
+    "rules": [],
+    "equipment": [
+      {
+        "id": "eq-l2-mats",
+        "category": "pilates_yoga",
+        "name": { "de": "Yogamatten", "en": "Yoga mats" },
+        "quantity": 4
+      },
+      {
+        "id": "eq-l2-db",
+        "category": "free_weights",
+        "name": { "de": "Kurzhanteln", "en": "Dumbbells" },
+        "quantity": 1,
+        "spec": { "de": "2–24 kg, Paare", "en": "2–24 kg, pairs" }
+      },
+      {
+        "id": "eq-l2-kb",
+        "category": "free_weights",
+        "name": { "de": "Kettlebells", "en": "Kettlebells" },
+        "quantity": 1,
+        "spec": { "de": "4–20 kg", "en": "4–20 kg" }
+      },
+      {
+        "id": "eq-l2-roller",
+        "category": "accessories",
+        "name": { "de": "Faszienrollen", "en": "Foam rollers" },
+        "quantity": 3
+      },
+      {
+        "id": "eq-l2-bands",
+        "category": "accessories",
+        "name": { "de": "Widerstandsbänder", "en": "Resistance bands" },
+        "quantity": 1,
+        "spec": { "de": "Set, leicht bis schwer", "en": "Set, light to heavy" }
+      },
+      {
+        "id": "eq-l2-barre",
+        "category": "pilates_yoga",
+        "name": { "de": "Barre-Zubehör", "en": "Barre props" },
+        "quantity": 1
+      },
+      {
+        "id": "eq-l2-straps",
+        "category": "accessories",
+        "name": { "de": "Stretchbänder", "en": "Stretch straps" },
+        "quantity": 3
+      }
+    ]
+  },
+  {
+    "id": "studio-dark-1",
+    "hubId": "hub-zurich",
+    "name": "Dark 1",
+    "type": "dark",
+    "sizeM2": 28,
+    "maxOccupancy": 3,
+    "status": "active",
+    "tags": ["rack", "barbell", "cable"],
+    "photos": [],
+    "description": {
+      "de": "Kraftstudio mit Rack, Langhantel und Kabelzug.",
+      "en": "Strength studio with a rack, barbell and cable pulley."
+    },
+    "rules": [
+      { "de": "Keine Gewichte über Kopf fallen lassen.", "en": "No dropping weights overhead." },
+      {
+        "de": "Scheiben nach dem Training zurück ins Rack.",
+        "en": "Put plates back on the rack after training."
+      }
+    ],
+    "equipment": [
+      {
+        "id": "eq-d1-rack",
+        "category": "racks_benches",
+        "name": { "de": "Power Rack", "en": "Power rack" },
+        "quantity": 1,
+        "spec": {
+          "de": "mit Klimmzugstange, Dip-Aufsatz und Landmine",
+          "en": "with pull-up bar, dip attachment and landmine"
+        }
+      },
+      {
+        "id": "eq-d1-bench",
+        "category": "racks_benches",
+        "name": { "de": "Verstellbare Hantelbank", "en": "Adjustable bench" },
+        "quantity": 1
+      },
+      {
+        "id": "eq-d1-bar",
+        "category": "free_weights",
+        "name": { "de": "Olympische Langhantel", "en": "Olympic barbell" },
+        "quantity": 1,
+        "spec": { "de": "20 kg", "en": "20 kg" }
+      },
+      {
+        "id": "eq-d1-plates",
+        "category": "free_weights",
+        "name": { "de": "Bumper Plates", "en": "Bumper plates" },
+        "quantity": 1,
+        "spec": { "de": "bis 200 kg total", "en": "up to 200 kg total" }
+      },
+      {
+        "id": "eq-d1-db",
+        "category": "free_weights",
+        "name": { "de": "Kurzhanteln", "en": "Dumbbells" },
+        "quantity": 1,
+        "spec": { "de": "5–40 kg, Paare, 2.5-kg-Schritte", "en": "5–40 kg, pairs, 2.5 kg steps" }
+      },
+      {
+        "id": "eq-d1-cable",
+        "category": "racks_benches",
+        "name": { "de": "Kabelzug", "en": "Cable pulley" },
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "studio-dark-2",
+    "hubId": "hub-zurich",
+    "name": "Dark 2",
+    "type": "dark",
+    "sizeM2": 26,
+    "maxOccupancy": 3,
+    "status": "active",
+    "tags": ["rack", "barbell", "cable"],
+    "photos": [],
+    "description": {
+      "de": "Kraftstudio mit Rack, Langhantel und Kabelzug.",
+      "en": "Strength studio with a rack, barbell and cable pulley."
+    },
+    "rules": [
+      { "de": "Keine Gewichte über Kopf fallen lassen.", "en": "No dropping weights overhead." },
+      {
+        "de": "Scheiben nach dem Training zurück ins Rack.",
+        "en": "Put plates back on the rack after training."
+      }
+    ],
+    "equipment": [
+      {
+        "id": "eq-d2-rack",
+        "category": "racks_benches",
+        "name": { "de": "Power Rack", "en": "Power rack" },
+        "quantity": 1,
+        "spec": {
+          "de": "mit Klimmzugstange, Dip-Aufsatz und Landmine",
+          "en": "with pull-up bar, dip attachment and landmine"
+        }
+      },
+      {
+        "id": "eq-d2-bench",
+        "category": "racks_benches",
+        "name": { "de": "Verstellbare Hantelbank", "en": "Adjustable bench" },
+        "quantity": 1
+      },
+      {
+        "id": "eq-d2-bar",
+        "category": "free_weights",
+        "name": { "de": "Olympische Langhantel", "en": "Olympic barbell" },
+        "quantity": 1,
+        "spec": { "de": "20 kg", "en": "20 kg" }
+      },
+      {
+        "id": "eq-d2-plates",
+        "category": "free_weights",
+        "name": { "de": "Bumper Plates", "en": "Bumper plates" },
+        "quantity": 1,
+        "spec": { "de": "bis 200 kg total", "en": "up to 200 kg total" }
+      },
+      {
+        "id": "eq-d2-db",
+        "category": "free_weights",
+        "name": { "de": "Kurzhanteln", "en": "Dumbbells" },
+        "quantity": 1,
+        "spec": { "de": "5–40 kg, Paare, 2.5-kg-Schritte", "en": "5–40 kg, pairs, 2.5 kg steps" }
+      },
+      {
+        "id": "eq-d2-cable",
+        "category": "racks_benches",
+        "name": { "de": "Kabelzug", "en": "Cable pulley" },
+        "quantity": 1
+      }
+    ]
+  }
+]

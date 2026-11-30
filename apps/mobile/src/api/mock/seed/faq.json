@@ -1,0 +1,103 @@
+[
+  {
+    "id": "booking",
+    "title": { "de": "Buchen", "en": "Booking" },
+    "items": [
+      {
+        "id": "how-far",
+        "question": {
+          "de": "Wie weit im Voraus kann ich buchen?",
+          "en": "How far ahead can I book?"
+        },
+        "answer": {
+          "de": "Bis zu 14 Tage im Voraus. Mit Silver und Gold verlängert sich das Fenster.",
+          "en": "Up to 14 days ahead. Silver and Gold extend the window."
+        }
+      },
+      {
+        "id": "length",
+        "question": {
+          "de": "Wie lange kann eine Buchung dauern?",
+          "en": "How long can a booking be?"
+        },
+        "answer": {
+          "de": "Eine bis drei aufeinanderfolgende Stunden im selben Studio.",
+          "en": "One to three consecutive hours in the same studio."
+        }
+      }
+    ]
+  },
+  {
+    "id": "pricing",
+    "title": { "de": "Preise", "en": "Pricing" },
+    "items": [
+      {
+        "id": "prices",
+        "question": { "de": "Was kostet eine Stunde?", "en": "How much is an hour?" },
+        "answer": {
+          "de": "Ab CHF 29, je nach Tageszeit und Anzahl Personen, inkl. MWST.",
+          "en": "From CHF 29, depending on the time of day and party size, VAT included."
+        }
+      }
+    ]
+  },
+  {
+    "id": "access",
+    "title": { "de": "Zutritt", "en": "Access" },
+    "items": [
+      {
+        "id": "when",
+        "question": { "de": "Wann kann ich hinein?", "en": "When can I get in?" },
+        "answer": {
+          "de": "Der Hub öffnet 15 Minuten vor deiner Buchung. Das Studio öffnet zur vollen Stunde, oder früher, wenn es vorher frei ist.",
+          "en": "The hub opens 15 minutes before your booking. The studio opens on the hour, or earlier if it was free before you."
+        }
+      }
+    ]
+  },
+  {
+    "id": "payments",
+    "title": { "de": "Zahlungen und Rückerstattungen", "en": "Payments and refunds" },
+    "items": [
+      {
+        "id": "cancel",
+        "question": {
+          "de": "Was passiert, wenn ich storniere?",
+          "en": "What happens if I cancel?"
+        },
+        "answer": {
+          "de": "Bis 24 Stunden vorher erhältst du den vollen Betrag zurück, bis 6 Stunden vorher die Hälfte.",
+          "en": "Cancel at least 24 hours ahead for a full refund, or at least 6 hours ahead for half."
+        }
+      }
+    ]
+  },
+  {
+    "id": "coaches",
+    "title": { "de": "Coaches", "en": "Coaches" },
+    "items": [
+      {
+        "id": "become",
+        "question": { "de": "Wie werde ich Coach?", "en": "How do I become a coach?" },
+        "answer": {
+          "de": "Bewirb dich im Profil unter «Coach werden». Wir prüfen deine Angaben.",
+          "en": "Apply in your profile under «Become a coach». We review your details."
+        }
+      }
+    ]
+  },
+  {
+    "id": "account",
+    "title": { "de": "Konto und Datenschutz", "en": "Account and privacy" },
+    "items": [
+      {
+        "id": "delete",
+        "question": { "de": "Wie lösche ich mein Konto?", "en": "How do I delete my account?" },
+        "answer": {
+          "de": "In den Einstellungen unter «Konto löschen».",
+          "en": "In Settings, under «Delete account»."
+        }
+      }
+    ]
+  }
+]
